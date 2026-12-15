@@ -1,23 +1,76 @@
 # ph-compliance-lean
 
-**Proof of Concept (POC): Experimental Lean 4 formal verification models for bounded, deterministic Philippine statutory & compliance rules — currently used as an experimental verification POC in [balaod.ph](https://balaod.ph).**
+**Proof of Concept (POC): Experimental Lean 4 formal verification models for bounded, deterministic Philippine compliance rules — currently used as an experimental verification POC in [balaod.ph](https://balaod.ph).**
 
 > **IMPORTANT DISCLAIMER — PROOF OF CONCEPT · NOT OFFICIAL PHILIPPINE LAW · NOT LEGAL OR TAX ADVICE**  
 > This repository is an **early-stage experimental Proof of Concept (POC)** written in Lean 4, pending independent review by a Philippine-licensed attorney (Integrated Bar of the Philippines) and Certified Public Accountant (PRC/BOA).  
 > Lean 4 proofs establish **Tier 2: Formal Rule Proof (internal mathematical consistency with the encoded model only)** — they do **not** establish external legal truth, statutory effectivity, government clearance, or legal compliance. Always verify authoritative text directly from official `.gov.ph` sources and consult licensed Philippine counsel/CPAs. See [`DISCLAIMER.md`](./DISCLAIMER.md) before using or citing this repository.
 
-## Why This Exists
+## Scope Transparency (Why the Umbrella Name)
 
-Inspired by production formal-methods verification ([AWS Cedar](https://lean-lang.org/use-cases/cedar)) and the emerging global movement formalizing national statutes and bounded regulatory rules in Lean 4, this POC explores how **Lean 4** can verify selected internal invariants of Philippine digital-business compliance logic without claiming to "compile all of Philippine law":
+`ph-compliance-lean` is structured as an umbrella formal-verification repository for Philippine regulatory domains organized into **Domain Indexes**. **Right now, active formalization covers only Index 1 (Philippine Digital Economy)** — covering software/AI/SaaS builders, POS developers, digital commerce, payment rails, privacy, and marketplace ethics. Future Philippine domains (Physical Food & Retail, Real Estate, Building & House Construction Permits, and Regulated Verticals) are tracked transparently below as **Planned / Not Yet Modeled** so *indexed scope* is never confused with *compiled and proved coverage*.
 
-- **Evidence-Layer Taxonomy (`L / P / E / A / U`):** Every rule and step carries an explicit layer (`lawRegulator`, `providerPolicy`, `localExample`, `syntheticAssume`, `unresolved`), immutable `citationId`, optional `effectiveDate` (`none` when unstated), and `RuleStatus` (`active | suspended | superseded | unreviewed`).
-- **Non-Linear Coordination (RMC 91-2024 Q3/Q8):** Models naming, LGU premises, and BIR tax lanes in parallel so BIR registration/update is never falsely gated behind every local permit.
-- **Explicit `unknown` Escalation:** Ambiguous, mixed-income, cross-border, locality-unknown, or premises-unknown fact patterns are *proved* to block green clearance and return `.unknown` rather than guessing.
-- **Pure Lean 4, zero Mathlib dependency:** Compiles on Lean 4 core in ~2 seconds with **zero `sorry`s** and **zero custom axioms** (`#print axioms` verified).
+---
+
+## Active Index 1 — Philippine Digital Economy Coverage Checklist
+
+Every module follows our deterministic verification pipeline (`Raw .gov.ph Source -> Source-Pinned Spec -> Lean 4 Proof [Tier 2] -> Tear Differential Oracle -> Independent IBP Lawyer / PRC CPA Review [Tier 1]`):
+
+**Legend:** `L` = Law/Regulator · `P` = Mutable Provider Policy · `U` = Unresolved/Escalation Hook · **T2** = Lean 4 Proved (zero `sorry`, `#print axioms` clean) · **Oracle** = Wired to `--eval-stdin` CLI · **T1** = Independent PH Counsel/CPA Signed Off
+
+### 1A · Entity, Tax, EOPT, EIS, Digital VAT & POS
+| Status | Module / Issue | Primary Authorities | Layer | T2 Lean | Oracle | T1 Counsel/CPA |
+| :---: | :--- | :--- | :---: | :---: | :---: | :---: |
+| `[x]` | [**#1 — Core `L/P/E/A/U`, Non-Linear BIR/LGU Timing, Micro `<₱3M`, Badge Suspension & Existing-TIN Update**](https://github.com/raphaelmans/ph-compliance-lean/issues/1) | R.A. 863, R.A. 11232, R.A. 11534, R.A. 11976, RR 8-2024, RMC 91-2024, RMC 113-2026 | `L/U` | `[x]` | `[x]` | `[ ]` |
+| `[ ]` | [**#6 — POS Accreditation, Merchant PTU, SPM & ESP Authorization**](https://github.com/raphaelmans/ph-compliance-lean/issues/6) | RMO 24-2023, RR 6-2022, Sep 14 2026 Advisory, RMC 110-2026 | `L/U` | `[ ]` | `[ ]` | `[ ]` |
+| `[ ]` | [**#7 — Electronic Invoice Issuance (PTI) vs. Electronic Sales Reporting (ESRS/PTT)**](https://github.com/raphaelmans/ph-compliance-lean/issues/7) | NIRC §§237/237-A, R.A. 12066, RR 11/26-2025, RMC 98-2026 | `L/U` | `[ ]` | `[ ]` | `[ ]` |
+| `[ ]` | [**#8 — Digital-Services VAT & Remittance Allocation (Resident vs. Nonresident B2C/B2B)**](https://github.com/raphaelmans/ph-compliance-lean/issues/8) | R.A. 12023, NIRC §§108-A/108-B/114(D), RR 3-2025, RMC 47-2025 | `L/U` | `[ ]` | `[ ]` | `[ ]` |
+| `[ ]` | [**#9 — E-Marketplace Creditable Withholding & ₱500k Declaration Gates**](https://github.com/raphaelmans/ph-compliance-lean/issues/9) | RR 16-2023 (amending RR 2-98), RMC 8-2024 | `L/U` | `[ ]` | `[ ]` | `[ ]` |
+| `[ ]` | [**#10 — OPC Statutory Exclusions, Financing Burden & Worldwide-Income / Form 5472 Escalation**](https://github.com/raphaelmans/ph-compliance-lean/issues/10) | R.A. 11232 §§116/130, NIRC §23(A), IRC §6038A / Form 5472 | `L/U` | `[ ]` | `[ ]` | `[ ]` |
+
+### 1B · Data Privacy, AI Governance & Electronic Contracting
+| Status | Module / Issue | Primary Authorities | Layer | T2 Lean | Oracle | T1 Counsel/CPA |
+| :---: | :--- | :--- | :---: | :---: | :---: | :---: |
+| `[x]` | **Core NPC DPO/DPS Registration Thresholds** *(included in [#1](https://github.com/raphaelmans/ph-compliance-lean/issues/1))* | R.A. 10173, NPC Circular 2022-04 (≥250 emp / ≥1,000 SPI / high-risk) | `L/U` | `[x]` | `[x]` | `[ ]` |
+| `[ ]` | [**#11 — PIC vs. PIP Roles, Outsourcing DPA vs. Data Sharing & PI/SPI Lawful-Basis Gates**](https://github.com/raphaelmans/ph-compliance-lean/issues/11) | R.A. 10173 §§12–13, 2016 IRR §§20/44, NPC Cir. 2020-03 | `L/U` | `[ ]` | `[ ]` | `[ ]` |
+| `[ ]` | [**#12 — 72-Hour Data Breach Notification, ASIR & Cross-Border Cloud Accountability**](https://github.com/raphaelmans/ph-compliance-lean/issues/12) | R.A. 10173 §§20(f)/21, IRR §§38–41/50, NPC Cir. 16-03, Adv. 18-01 | `L/U` | `[ ]` | `[ ]` | `[ ]` |
+| `[ ]` | [**#13 — AI Automated Decision-Making, Profiling & LLM SPI Redaction Guardrails**](https://github.com/raphaelmans/ph-compliance-lean/issues/13) | R.A. 10173, NPC Cir. 2022-04, NPC Adv. 2024-04, EO 131 | `L/U` | `[ ]` | `[ ]` | `[ ]` |
+| `[ ]` | [**#14 — Affirmative Clickwrap Assent & Electronic Contract Validity Gates**](https://github.com/raphaelmans/ph-compliance-lean/issues/14) | R.A. 8792 §§8–9/16, Civil Code (R.A. 386) | `L/U` | `[ ]` | `[ ]` | `[ ]` |
+
+### 1C · Digital Commerce, Consumer Protection, BSP Payments & Provider Policies (`P`)
+| Status | Module / Issue | Primary Authorities | Layer | T2 Lean | Oracle | T1 Counsel/CPA |
+| :---: | :--- | :--- | :---: | :---: | :---: | :---: |
+| `[ ]` | [**#15 — Internet Transactions Act, 7-Day Internal Redress & Advertising Guardrails**](https://github.com/raphaelmans/ph-compliance-lean/issues/15) | R.A. 11967 §§21–24, DTI OBD/Trustmark, R.A. 7394 Art. 50 | `L/U` | `[ ]` | `[ ]` | `[ ]` |
+| `[ ]` | [**#16 — BSP Payment Boundaries: Direct Billing vs. OPS, MAL & Closed-Loop EMI**](https://github.com/raphaelmans/ph-compliance-lean/issues/16) | R.A. 11127, BSP Cir. 1049, Cir. 1166, Cir. 1198 §§503.4–5 | `L/U` | `[ ]` | `[ ]` | `[ ]` |
+| `[ ]` | [**#3 — Mutable Provider Policy Layer (`P`) & Explicit Approval-Pending / Unknown States**](https://github.com/raphaelmans/ph-compliance-lean/issues/3) | PayMongo, Xendit PH, Paddle/MoR, Apple, Google Play, Meta, TikTok, GrabFood/foodpanda | `P/U` | `[ ]` | `[ ]` | `[ ]` |
+
+### 1D · IP, Software Liability, Remote Hiring, Marketplace Ethics & Cross-Cutting Kernels
+| Status | Module / Issue | Primary Authorities | Layer | T2 Lean | Oracle | T1 Counsel/CPA |
+| :---: | :--- | :--- | :---: | :---: | :---: | :---: |
+| `[ ]` | [**#17 — Software Copyright, Contractor Trap, First-to-File Trademarks & POS Liability**](https://github.com/raphaelmans/ph-compliance-lean/issues/17) | R.A. 8293 §§122/123.1(b)/178.4, R.A. 8491, NIRC §264-B | `L/U` | `[ ]` | `[ ]` | `[ ]` |
+| `[ ]` | [**#18 — Startup Employer & Remote-Work Registration Triggers**](https://github.com/raphaelmans/ph-compliance-lean/issues/18) | R.A. 11199 (SSS), R.A. 11223 (PhilHealth), R.A. 9679 (Pag-IBIG), DOLE, R.A. 11165 | `L/U` | `[ ]` | `[ ]` | `[ ]` |
+| `[ ]` | [**#2 — Candidate Evidence Reuse != Transferred Permission & Dec 31 Permit Expiry**](https://github.com/raphaelmans/ph-compliance-lean/issues/2) | DTI/BIR/LGU separation, PD 856 / DOH IRR §3(5) year-end expiry | `L/E/U` | `[ ]` | `[ ]` | `[ ]` |
+| `[ ]` | [**#4 — Transitive Regulatory Shock Blast-Radius & Suspended-Rule Suppression**](https://github.com/raphaelmans/ph-compliance-lean/issues/4) | Rule lifecycle (`active / suspended / superseded / unreviewed`) | `L/P` | `[ ]` | `[ ]` | `[ ]` |
+| `[ ]` | [**#5 — Role-Separated Privilege Isolation & Direct-Billing Guardrails**](https://github.com/raphaelmans/ph-compliance-lean/issues/5) | Rule 130 §24(b), CPRA Canon II §17 / III §43, R.A. 9298, BSP Cir. 1198 | `L/U` | `[ ]` | `[ ]` | `[ ]` |
+
+---
+
+## Future Domain Indexes (Planned — Not Yet Modeled)
+
+These Philippine regulatory domains are **out of scope for the current POC** and listed here transparently as future index candidates once Index 1 reaches counsel-reviewed maturity:
+
+| Future Index | Domain Scope | Example Philippine Authorities (To Source-Pin Later) | Status |
+| :--- | :--- | :--- | :--- |
+| **Index 2 · Physical Food & Retail** | Brick-and-mortar restaurants, cloud kitchens, retail stores, physical-merchant POS | LGU Code (R.A. 7160), Sanitation Code (P.D. 856), BFP Fire Code (R.A. 9514), FDA AO 2014-0029 / AO 2024-0015 | Planned *(boundary stress-test only in `#2`/`#3`)* |
+| **Index 3 · Real Estate & Property** | Land transfers, condo/subdivision sales, broker/developer compliance, property taxation | Property Registration Decree (P.D. 1529), DHSUD / P.D. 957, RESA (R.A. 9646), BIR CGT / DST / eCAR, LGU Transfer Tax & RPT | Planned — Not Yet Modeled |
+| **Index 4 · Building & House Permits** | Residential & commercial construction, renovation, occupancy clearances | National Building Code (P.D. 1096), LGU Office of the Building Official (OBO), Locational/Zoning Clearance, BFP FSEC/FSIC (R.A. 9514), Occupancy Permits | Planned — Not Yet Modeled |
+| **Index 5 · Regulated Industry Verticals** | Fintech/VASP/Lending apps, Healthcare/Telemedicine, EdTech | BSP VASP / SEC Lending (R.A. 9474), DOH/FDA Health Regulations, DepEd/CHED rules | Planned — Not Yet Modeled |
+
+---
 
 ## Related Global Law-in-Lean Projects
 
-This Philippine POC builds on lessons from open-source formal-law efforts across other jurisdictions (and Michael Bommarito's framework on separating citation linking from executable legal engines in [*Compiling the Law*](https://michaelbommarito.com/blog/compiling-the-law/)):
+This Philippine POC builds on lessons from production formal verification ([AWS Cedar](https://lean-lang.org/use-cases/cedar)), Michael Bommarito's framework in [*Compiling the Law*](https://michaelbommarito.com/blog/compiling-the-law/), and open-source Lean 4 statutory projects worldwide:
 
 | Jurisdiction | Project | Focus / Inspiration |
 | :--- | :--- | :--- |
@@ -32,23 +85,23 @@ This Philippine POC builds on lessons from open-source formal-law efforts across
 | **Japan** | [`eightman999/jp-law-lean`](https://github.com/eightman999/jp-law-lean) | Japanese e-Gov statutes extracted to Lean 4 cross-reference existence proofs |
 | **Poland** | [`mateuszkardas/polish-law-lean`](https://github.com/mateuszkardas/polish-law-lean) | Polish statutes analyzed for drafting defects with selected findings checked in Lean 4 |
 
-## What Is Formally Proved (`PhComplianceLean/Proofs.lean` — 14 Universal Theorems)
+---
 
-Every theorem below is checked universally by the Lean 4 kernel across all possible `FounderProfile` inputs (zero `sorry`, standard core axioms only):
+## Currently Proved in Lean 4 (`PhComplianceLean/Proofs.lean` — 14 Universal Theorems + 8 Checks)
 
-1. `opc_never_eligible_for_8pct` & `corp_never_eligible_for_8pct` — Under the encoded CREATE Act (R.A. 11534) model, neither an OPC nor a domestic stock corporation is ever assigned the individual 8% flat rate.
-2. `above_3m_always_requires_vat` & `above_3m_checklist_includes_vat` — Any profile exceeding PHP 3,000,000 annual gross sales triggers mandatory VAT.
-3. `npc_threshold_triggers_dpo_reg` — Any profile meeting encoded NPC Circular 2022-04 triggers (`>= 250` employees, `>= 1,000` SPI records, or high-risk core processing) includes mandatory NPC DPO/DPS registration.
-4. `checklist_always_topologically_valid` — Every generated multi-lane checklist satisfies all encoded prerequisite dependencies.
-5. `bir_arf_500_never_scheduled` — Legacy PHP 500 BIR Annual Registration Fee (abolished under EOPT Act R.A. 11976 §34) can never be scheduled.
-6. `ambiguous_profile_returns_unknown` — Mixed-income or cross-border ambiguity always returns `.unknown`.
-7. `guardrails_imply_cpra_bsp_compliance` — Encoded platform-ethics invariants prohibiting fee splitting (CPRA Canon III §43), paid featured rankings (CPRA Canon II §17), and escrow/pooled funds (BSP Circular 1198).
-8. `unknown_relevant_fact_never_produces_green_clearance` — Any unknown locality, premises permission, TIN status, commencement date, or ambiguity blocks green preparation clearance.
-9. `bir_timing_never_blocked_on_all_lgu_permits` — Under RMC 91-2024 Q3/Q8, BIR registration and existing-TIN record updates satisfy prerequisites without waiting for LGU permits.
-10. `suspended_badge_deadline_never_marked_overdue` — Under RMC 113-2026 (2026-10-26 BIR statement), suspended online registration-badge display never emits an overdue task.
-11. `micro_classification_strictly_below_3m` — Under RR 8-2024, Micro taxpayer classification is strictly `< 3,000,000` PHP (exactly `3,000,000` PHP is not Micro).
-12. `existing_tin_routes_to_record_update_not_new_cor` — An existing TIN (`existsStatusOnly`) routes to `birRecordUpdate` rather than duplicate new `birCorPrimary` registration.
-13. `PhComplianceLean/Checks.lean` — 8 positive & fail-closed negative kernel checks (publication firewall, active citations, honest unreviewed attribution, private-doc leak rejection, superseded citation rejection, illegal step order rejection, suspended overdue-badge rejection, and unknown-locality handling).
+Checked universally by the Lean 4 v4.37.0 kernel with **zero `sorry`** and **standard core axioms only** (`#print axioms` verified):
+- `opc_never_eligible_for_8pct` & `corp_never_eligible_for_8pct` (CREATE Act R.A. 11534)
+- `above_3m_always_requires_vat` & `above_3m_checklist_includes_vat` (NIRC / EOPT ₱3M VAT cliff)
+- `npc_threshold_triggers_dpo_reg` (NPC Circular 2022-04)
+- `checklist_always_topologically_valid` (multi-lane prerequisite soundness — 0 axioms)
+- `bir_arf_500_never_scheduled` (EOPT Act R.A. 11976 §34)
+- `ambiguous_profile_returns_unknown` & `unknown_relevant_fact_never_produces_green_clearance` (Non-UPL safety)
+- `bir_timing_never_blocked_on_all_lgu_permits` (RMC 91-2024 Q3/Q8 — 0 axioms)
+- `suspended_badge_deadline_never_marked_overdue` (RMC 113-2026 / 2026-10-26 BIR statement)
+- `micro_classification_strictly_below_3m` (RR 8-2024: `3,000,000` PHP is not Micro)
+- `existing_tin_routes_to_record_update_not_new_cor` (no duplicate-TIN task)
+- `guardrails_imply_cpra_bsp_compliance` (CPRA Canon II §17 / III §43 & BSP Cir. 1198)
+- Plus 8 positive & fail-closed negative kernel checks in `PhComplianceLean/Checks.lean`.
 
 ## Quick Start & Differential Oracle CLI
 
@@ -61,10 +114,10 @@ lake build
 # 2. Run built-in synthetic benchmark profiles
 lake exe ph_compliance_lean
 
-# 3. Single-vector differential oracle mode (for property-based testing / CI)
+# 3. Single-vector differential oracle mode
 lake exe ph_compliance_lean --eval soleProp 3000000 1500000 1000000 true 2 100 false true false resolved allowed absent notYet
 
-# 4. Batch NDJSON oracle mode via stdin (for high-speed Tear PBT differential runs)
+# 4. Batch NDJSON oracle mode via stdin (for property-based differential testing)
 printf 'soleProp 1200000 800000 500000 true 0 0 false true false unknown unknown existsStatusOnly notYet\n' | lake exe ph_compliance_lean --eval-stdin
 ```
 
