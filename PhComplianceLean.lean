@@ -1,6 +1,7 @@
 import PhComplianceLean.Model
 import PhComplianceLean.Proofs
 import PhComplianceLean.Checks
+import PhComplianceLean.Modules.ShockRadar
 
 /-!
   Experimental Lean 4 formal-verification Proof of Concept for bounded Philippine compliance rules.
