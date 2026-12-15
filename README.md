@@ -4,15 +4,16 @@
 
 > **IMPORTANT DISCLAIMER — PROOF OF CONCEPT · NOT OFFICIAL PHILIPPINE LAW · NOT LEGAL OR TAX ADVICE**  
 > This repository is an **early-stage experimental Proof of Concept (POC)** written in Lean 4, pending independent review by a Philippine-licensed attorney (Integrated Bar of the Philippines) and Certified Public Accountant (PRC/BOA).  
-> Lean 4 proofs verify **internal mathematical consistency with the encoded model only** — they do **not** establish external legal truth, statutory effectivity, government clearance, or legal compliance. Always verify authoritative text directly from official `.gov.ph` sources and consult licensed Philippine counsel/CPAs. See [`DISCLAIMER.md`](./DISCLAIMER.md) before using or citing this repository.
+> Lean 4 proofs establish **Tier 2: Formal Rule Proof (internal mathematical consistency with the encoded model only)** — they do **not** establish external legal truth, statutory effectivity, government clearance, or legal compliance. Always verify authoritative text directly from official `.gov.ph` sources and consult licensed Philippine counsel/CPAs. See [`DISCLAIMER.md`](./DISCLAIMER.md) before using or citing this repository.
 
 ## Why This Exists
 
 Inspired by production formal-methods verification ([AWS Cedar](https://lean-lang.org/use-cases/cedar)) and the emerging global movement formalizing national statutes and bounded regulatory rules in Lean 4, this POC explores how **Lean 4** can verify selected internal invariants of Philippine digital-business compliance logic without claiming to "compile all of Philippine law":
 
-- **Bounded deterministic rules only:** Separates encoded statutory/threshold models (`L`) from mutable provider policies (`P`), local examples (`E`), synthetic assumptions (`A`), and unresolved gray areas (`U`).
-- **Explicit `unknown` escalation:** Ambiguous, mixed-income, or cross-border fact patterns are *proved* to return `.unknown` rather than guessing.
-- **Pure Lean 4, zero Mathlib dependency:** Compiles on Lean 4 core in ~2 seconds with **zero `sorry`s** and **zero custom axioms**.
+- **Evidence-Layer Taxonomy (`L / P / E / A / U`):** Every rule and step carries an explicit layer (`lawRegulator`, `providerPolicy`, `localExample`, `syntheticAssume`, `unresolved`), immutable `citationId`, optional `effectiveDate` (`none` when unstated), and `RuleStatus` (`active | suspended | superseded | unreviewed`).
+- **Non-Linear Coordination (RMC 91-2024 Q3/Q8):** Models naming, LGU premises, and BIR tax lanes in parallel so BIR registration/update is never falsely gated behind every local permit.
+- **Explicit `unknown` Escalation:** Ambiguous, mixed-income, cross-border, locality-unknown, or premises-unknown fact patterns are *proved* to block green clearance and return `.unknown` rather than guessing.
+- **Pure Lean 4, zero Mathlib dependency:** Compiles on Lean 4 core in ~2 seconds with **zero `sorry`s** and **zero custom axioms** (`#print axioms` verified).
 
 ## Related Global Law-in-Lean Projects
 
@@ -31,41 +32,40 @@ This Philippine POC builds on lessons from open-source formal-law efforts across
 | **Japan** | [`eightman999/jp-law-lean`](https://github.com/eightman999/jp-law-lean) | Japanese e-Gov statutes extracted to Lean 4 cross-reference existence proofs |
 | **Poland** | [`mateuszkardas/polish-law-lean`](https://github.com/mateuszkardas/polish-law-lean) | Polish statutes analyzed for drafting defects with selected findings checked in Lean 4 |
 
-## What Is Formally Proved in This POC (`PhComplianceLean/Proofs.lean`)
+## What Is Formally Proved (`PhComplianceLean/Proofs.lean` — 14 Universal Theorems)
 
-Every theorem below is checked universally by the Lean 4 kernel across all possible `FounderProfile` inputs:
+Every theorem below is checked universally by the Lean 4 kernel across all possible `FounderProfile` inputs (zero `sorry`, standard core axioms only):
 
-1. `opc_never_eligible_for_8pct` & `corp_never_eligible_for_8pct` — Under the encoded CREATE Act (R.A. 11534) model, neither an OPC nor a domestic stock corporation is ever assigned the individual 8% flat income tax rate.
+1. `opc_never_eligible_for_8pct` & `corp_never_eligible_for_8pct` — Under the encoded CREATE Act (R.A. 11534) model, neither an OPC nor a domestic stock corporation is ever assigned the individual 8% flat rate.
 2. `above_3m_always_requires_vat` & `above_3m_checklist_includes_vat` — Any profile exceeding PHP 3,000,000 annual gross sales triggers mandatory VAT.
-3. `npc_threshold_triggers_dpo_reg` — Any profile meeting the encoded NPC Circular 2022-04 triggers (`>= 250` employees, `>= 1,000` SPI records, or high-risk core processing) includes mandatory NPC DPO/DPS registration.
-4. `checklist_always_topologically_valid` — Every generated step list satisfies all encoded prerequisite dependencies.
-5. `bir_arf_500_never_scheduled` — The legacy PHP 500 BIR Annual Registration Fee (abolished under EOPT Act R.A. 11976 §34) can never be emitted.
-6. `ambiguous_profile_returns_unknown` — Any profile flagged with mixed-income or cross-border ambiguity must return `.unknown`.
-7. `guardrails_imply_cpra_bsp_compliance` — Encoded platform-ethics invariants prohibiting legal fee splitting (CPRA Canon III §43), paid featured lawyer rankings (CPRA Canon II §17), and escrow/pooled funds (BSP Circular 1198).
-8. `sample_firewall_holds`, `sample_citations_all_resolve_active`, `sample_review_attribution_honest`, plus 3 fail-closed negative theorems (`PhComplianceLean/Checks.lean`) — Kernel-checked publication firewall, active citation-anchor integrity, honest unreviewed attribution, and rejection of defective bundles.
+3. `npc_threshold_triggers_dpo_reg` — Any profile meeting encoded NPC Circular 2022-04 triggers (`>= 250` employees, `>= 1,000` SPI records, or high-risk core processing) includes mandatory NPC DPO/DPS registration.
+4. `checklist_always_topologically_valid` — Every generated multi-lane checklist satisfies all encoded prerequisite dependencies.
+5. `bir_arf_500_never_scheduled` — Legacy PHP 500 BIR Annual Registration Fee (abolished under EOPT Act R.A. 11976 §34) can never be scheduled.
+6. `ambiguous_profile_returns_unknown` — Mixed-income or cross-border ambiguity always returns `.unknown`.
+7. `guardrails_imply_cpra_bsp_compliance` — Encoded platform-ethics invariants prohibiting fee splitting (CPRA Canon III §43), paid featured rankings (CPRA Canon II §17), and escrow/pooled funds (BSP Circular 1198).
+8. `unknown_relevant_fact_never_produces_green_clearance` — Any unknown locality, premises permission, TIN status, commencement date, or ambiguity blocks green preparation clearance.
+9. `bir_timing_never_blocked_on_all_lgu_permits` — Under RMC 91-2024 Q3/Q8, BIR registration and existing-TIN record updates satisfy prerequisites without waiting for LGU permits.
+10. `suspended_badge_deadline_never_marked_overdue` — Under RMC 113-2026 (2026-10-26 BIR statement), suspended online registration-badge display never emits an overdue task.
+11. `micro_classification_strictly_below_3m` — Under RR 8-2024, Micro taxpayer classification is strictly `< 3,000,000` PHP (exactly `3,000,000` PHP is not Micro).
+12. `existing_tin_routes_to_record_update_not_new_cor` — An existing TIN (`existsStatusOnly`) routes to `birRecordUpdate` rather than duplicate new `birCorPrimary` registration.
+13. `PhComplianceLean/Checks.lean` — 8 positive & fail-closed negative kernel checks (publication firewall, active citations, honest unreviewed attribution, private-doc leak rejection, superseded citation rejection, illegal step order rejection, suspended overdue-badge rejection, and unknown-locality handling).
 
-## Quick Start
+## Quick Start & Differential Oracle CLI
 
 Requires **Lean 4** (`elan` / `lake`, pinned in [`lean-toolchain`](./lean-toolchain) to `leanprover/lean4:v4.37.0`).
 
 ```bash
+# 1. Build and prove all theorems (zero sorry)
 lake build
+
+# 2. Run built-in synthetic benchmark profiles
 lake exe ph_compliance_lean
-```
 
-## Repository Layout (Pure Lean 4)
+# 3. Single-vector differential oracle mode (for property-based testing / CI)
+lake exe ph_compliance_lean --eval soleProp 3000000 1500000 1000000 true 2 100 false true false resolved allowed absent notYet
 
-```text
-lean-toolchain                 # Pinned Lean 4 version (v4.37.0)
-lakefile.toml                  # Lake package configuration (zero external deps)
-PhComplianceLean.lean          # Root library module
-PhComplianceLean/Model.lean    # Algebraic data types & deterministic rule evaluators
-PhComplianceLean/Proofs.lean   # 9 universal kernel-checked theorems (zero sorry)
-PhComplianceLean/Checks.lean   # Kernel-checked firewall, citation-graph & negative proofs
-PhComplianceLean/Main.lean     # Executable evaluator over synthetic benchmark profiles
-DISCLAIMER.md                  # Legal, tax & formal-verification boundaries
-CONTRIBUTING.md                # Review guide for IBP lawyers, PRC CPAs & Lean engineers
-LICENSE                        # Apache-2.0
+# 4. Batch NDJSON oracle mode via stdin (for high-speed Tear PBT differential runs)
+printf 'soleProp 1200000 800000 500000 true 0 0 false true false unknown unknown existsStatusOnly notYet\n' | lake exe ph_compliance_lean --eval-stdin
 ```
 
 ## Status & License

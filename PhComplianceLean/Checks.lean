@@ -3,10 +3,9 @@ import PhComplianceLean.Model
 /-!
   PhComplianceLean.Checks
 
-  Synthetic documentation firewall & citation-graph proofs checked directly by the Lean 4 kernel.
+  Synthetic documentation firewall, citation-graph & negative fail-closed proofs.
   DISCLAIMER: Synthetic research fixtures only — NOT official Philippine law or legal advice.
 -/
-
 namespace PhComplianceLean.Checks
 
 open PhComplianceLean
@@ -47,7 +46,7 @@ theorem sample_firewall_holds : firewallPasses samplePublishedDocs = true := by 
 theorem sample_citations_all_resolve_active : citationsPass sampleRegistry samplePublishedDocs = true := by decide
 theorem sample_review_attribution_honest : reviewAttributionHonest samplePublishedDocs = true := by decide
 
-/-- Negative checks proved as theorems: defective bundles MUST evaluate to `false`. -/
+/-- Negative checks proved as theorems: defective bundles and obsolete/suspended steps MUST evaluate to `false`. -/
 theorem private_doc_fails_firewall :
     firewallPasses [{ slug := "internal-draft", isPublic := false, anchors := [], citedIds := [], reviewedBy := none, claimsCounselVerified := false }] = false := by decide
 
@@ -56,5 +55,19 @@ theorem superseded_citation_fails_check :
 
 theorem illegal_step_order_fails_check :
     checklistRespectsPrereqs [.birCorPrimary, .secOpc] = false := by decide
+
+theorem suspended_overdue_badge_fails_prereq_check :
+    checklistRespectsPrereqs [.dtiBn, .onlineBadgeOverdueTask] = false := by decide
+
+theorem unknown_locality_never_emits_lgu_mayors_permit :
+    let demo : FounderProfile := {
+      entity := .soleProp, annualGrossSalesPhp := 1200000, netTaxableIncomePhp := 800000,
+      totalAssetsExclLandPhp := 500000, elects8Percent := true, employees := 0, spiRecords := 0,
+      highRiskCoreProcessing := false, needsPhGatewayKyb := true, hasMixedOrCrossBorderAmbiguity := false,
+      locality := .unknown, premisesUse := .unknown, existingTin := .existsStatusOnly, commencement := .notYet
+    }
+    (StepId.lguLocalityUnresolved ∈ generateChecklist demo) ∧
+    (StepId.lguMayorsPermit ∉ generateChecklist demo) ∧
+    (StepId.birRecordUpdate ∈ generateChecklist demo) := by decide
 
 end PhComplianceLean.Checks
