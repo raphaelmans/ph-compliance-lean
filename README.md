@@ -1,6 +1,6 @@
 # ph-compliance-lean
 
-**Proof of Concept (POC): Experimental Lean 4 formal verification models for bounded, deterministic Philippine statutory & compliance rules.**
+**Proof of Concept (POC): Experimental Lean 4 formal verification models for bounded, deterministic Philippine statutory & compliance rules — currently used as an experimental verification POC in [balaod.ph](https://balaod.ph).**
 
 > **IMPORTANT DISCLAIMER — PROOF OF CONCEPT · NOT OFFICIAL PHILIPPINE LAW · NOT LEGAL OR TAX ADVICE**  
 > This repository is an **early-stage experimental Proof of Concept (POC)** written in Lean 4, pending independent review by a Philippine-licensed attorney (Integrated Bar of the Philippines) and Certified Public Accountant (PRC/BOA).  
