@@ -1,0 +1,10 @@
+name = "ph_compliance_lean"
+version = "0.1.0"
+defaultTargets = ["PhComplianceLean", "ph_compliance_lean"]
+
+[[lean_lib]]
+name = "PhComplianceLean"
+
+[[lean_exe]]
+name = "ph_compliance_lean"
+root = "PhComplianceLean.Main"

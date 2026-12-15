@@ -1,0 +1,8 @@
+import PhComplianceLean.Model
+import PhComplianceLean.Proofs
+import PhComplianceLean.Checks
+
+/-!
+  Experimental Lean 4 formal-verification Proof of Concept for bounded Philippine compliance rules.
+  NOT official Philippine law and NOT legal or tax advice. Pending independent IBP lawyer & PRC CPA review.
+-/
