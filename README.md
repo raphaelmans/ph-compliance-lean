@@ -10,6 +10,15 @@
 
 `ph-compliance-lean` is structured as an umbrella formal-verification repository for Philippine regulatory domains organized into **Domain Indexes**. **Right now, active formalization covers only Index 1 (Philippine Digital Economy)** — covering software/AI/SaaS builders, POS developers, digital commerce, payment rails, privacy, and marketplace ethics. Future Philippine domains (Physical Food & Retail, Real Estate, Building & House Construction Permits, and Regulated Verticals) are tracked transparently below as **Planned / Not Yet Modeled** so *indexed scope* is never confused with *compiled and proved coverage*.
 
+## Companion Open Research (`balaod.ph/research`)
+
+Every formalization follows a strict non-circular authority chain:
+
+`Official .gov.ph Text (Authority) -> Companion Research Guide (balaod.ph/research, Draft Groundwork) -> Lean 4 Model & Proof (Tier 2) -> Independent IBP/CPA Review (Tier 1)`
+
+- Official `.gov.ph` statutes, issuances, and Judiciary rules are the **sole legal authority**; all encoded `SourceAnchor.citationId` values map to primary sources in [`SOURCES.md`](./SOURCES.md) while keeping `.lean` files URL-free.
+- Companion guides at [`https://balaod.ph/research`](https://balaod.ph/research) are **Draft Groundwork** pending independent Philippine counsel and CPA review (not legal or tax advice).
+
 ---
 
 ## Active Index 1 — Philippine Digital Economy Coverage Checklist
@@ -19,39 +28,39 @@ Every module follows our deterministic verification pipeline (`Raw .gov.ph Sourc
 **Legend:** `L` = Law/Regulator · `P` = Mutable Provider Policy · `U` = Unresolved/Escalation Hook · **T2** = Lean 4 Proved (zero `sorry`, `#print axioms` clean) · **Oracle** = Wired to `--eval-stdin` CLI · **T1** = Independent PH Counsel/CPA Signed Off
 
 ### 1A · Entity, Tax, EOPT, EIS, Digital VAT & POS
-| Status | Module / Issue | Primary Authorities | Layer | T2 Lean | Oracle | T1 Counsel/CPA |
-| :---: | :--- | :--- | :---: | :---: | :---: | :---: |
-| `[x]` | [**#1 — Core `L/P/E/A/U`, Non-Linear BIR/LGU Timing, Micro `<₱3M`, Badge Suspension & Existing-TIN Update**](https://github.com/raphaelmans/ph-compliance-lean/issues/1) | R.A. 863, R.A. 11232, R.A. 11534, R.A. 11976, RR 8-2024, RMC 91-2024, RMC 113-2026 | `L/U` | `[x]` | `[x]` | `[ ]` |
-| `[ ]` | [**#6 — POS Accreditation, Merchant PTU, SPM & ESP Authorization**](https://github.com/raphaelmans/ph-compliance-lean/issues/6) | RMO 24-2023, RR 6-2022, Sep 14 2026 Advisory, RMC 110-2026 | `L/U` | `[ ]` | `[ ]` | `[ ]` |
-| `[ ]` | [**#7 — Electronic Invoice Issuance (PTI) vs. Electronic Sales Reporting (ESRS/PTT)**](https://github.com/raphaelmans/ph-compliance-lean/issues/7) | NIRC §§237/237-A, R.A. 12066, RR 11/26-2025, RMC 98-2026 | `L/U` | `[ ]` | `[ ]` | `[ ]` |
-| `[ ]` | [**#8 — Digital-Services VAT & Remittance Allocation (Resident vs. Nonresident B2C/B2B)**](https://github.com/raphaelmans/ph-compliance-lean/issues/8) | R.A. 12023, NIRC §§108-A/108-B/114(D), RR 3-2025, RMC 47-2025 | `L/U` | `[ ]` | `[ ]` | `[ ]` |
-| `[ ]` | [**#9 — E-Marketplace Creditable Withholding & ₱500k Declaration Gates**](https://github.com/raphaelmans/ph-compliance-lean/issues/9) | RR 16-2023 (amending RR 2-98), RMC 8-2024 | `L/U` | `[ ]` | `[ ]` | `[ ]` |
-| `[ ]` | [**#10 — OPC Statutory Exclusions, Financing Burden & Worldwide-Income / Form 5472 Escalation**](https://github.com/raphaelmans/ph-compliance-lean/issues/10) | R.A. 11232 §§116/130, NIRC §23(A), IRC §6038A / Form 5472 | `L/U` | `[ ]` | `[ ]` | `[ ]` |
+| Status | Module / Issue | Primary Authorities | Research | Layer | T2 Lean | Oracle | T1 Counsel/CPA |
+| :---: | :--- | :--- | :--- | :---: | :---: | :---: | :---: |
+| `[x]` | [**#1 — Core `L/P/E/A/U`, Non-Linear BIR/LGU Timing, Micro `<₱3M`, Badge Suspension & Existing-TIN Update**](https://github.com/raphaelmans/ph-compliance-lean/issues/1) | R.A. 863, R.A. 11232, R.A. 11534, R.A. 11976, RR 8-2024, RMC 91-2024, RMC 113-2026 | [`entity-tax-location-jurisdiction`](https://balaod.ph/research/entity-tax-location-jurisdiction) + [`bir-pos-accreditation-ptu-eis`](https://balaod.ph/research/bir-pos-accreditation-ptu-eis) | `L/U` | `[x]` | `[x]` | `[ ]` |
+| `[ ]` | [**#6 — POS Accreditation, Merchant PTU, SPM & ESP Authorization**](https://github.com/raphaelmans/ph-compliance-lean/issues/6) | RMO 24-2023, RR 6-2022, Sep 14 2026 Advisory, RMC 110-2026 | [`bir-pos-accreditation-ptu-eis`](https://balaod.ph/research/bir-pos-accreditation-ptu-eis) | `L/U` | `[ ]` | `[ ]` | `[ ]` |
+| `[ ]` | [**#7 — Electronic Invoice Issuance (PTI) vs. Electronic Sales Reporting (ESRS/PTT)**](https://github.com/raphaelmans/ph-compliance-lean/issues/7) | NIRC §§237/237-A, R.A. 12066, RR 11/26-2025, RMC 98-2026 | [`bir-pos-accreditation-ptu-eis`](https://balaod.ph/research/bir-pos-accreditation-ptu-eis) | `L/U` | `[ ]` | `[ ]` | `[ ]` |
+| `[ ]` | [**#8 — Digital-Services VAT & Remittance Allocation (Resident vs. Nonresident B2C/B2B)**](https://github.com/raphaelmans/ph-compliance-lean/issues/8) | R.A. 12023, NIRC §§108-A/108-B/114(D), RR 3-2025, RMC 47-2025 | Primary `.gov.ph` only | `L/U` | `[ ]` | `[ ]` | `[ ]` |
+| `[ ]` | [**#9 — E-Marketplace Creditable Withholding & ₱500k Declaration Gates**](https://github.com/raphaelmans/ph-compliance-lean/issues/9) | RR 16-2023 (amending RR 2-98), RMC 8-2024 | Primary `.gov.ph` only | `L/U` | `[ ]` | `[ ]` | `[ ]` |
+| `[ ]` | [**#10 — OPC Statutory Exclusions, Financing Burden & Worldwide-Income / Form 5472 Escalation**](https://github.com/raphaelmans/ph-compliance-lean/issues/10) | R.A. 11232 §§116/130, NIRC §23(A), IRC §6038A / Form 5472 | [`entity-tax-location-jurisdiction`](https://balaod.ph/research/entity-tax-location-jurisdiction) | `L/U` | `[ ]` | `[ ]` | `[ ]` |
 
 ### 1B · Data Privacy, AI Governance & Electronic Contracting
-| Status | Module / Issue | Primary Authorities | Layer | T2 Lean | Oracle | T1 Counsel/CPA |
-| :---: | :--- | :--- | :---: | :---: | :---: | :---: |
-| `[x]` | **Core NPC DPO/DPS Registration Thresholds** *(included in [#1](https://github.com/raphaelmans/ph-compliance-lean/issues/1))* | R.A. 10173, NPC Circular 2022-04 (≥250 emp / ≥1,000 SPI / high-risk) | `L/U` | `[x]` | `[x]` | `[ ]` |
-| `[ ]` | [**#11 — PIC vs. PIP Roles, Outsourcing DPA vs. Data Sharing & PI/SPI Lawful-Basis Gates**](https://github.com/raphaelmans/ph-compliance-lean/issues/11) | R.A. 10173 §§12–13, 2016 IRR §§20/44, NPC Cir. 2020-03 | `L/U` | `[ ]` | `[ ]` | `[ ]` |
-| `[ ]` | [**#12 — 72-Hour Data Breach Notification, ASIR & Cross-Border Cloud Accountability**](https://github.com/raphaelmans/ph-compliance-lean/issues/12) | R.A. 10173 §§20(f)/21, IRR §§38–41/50, NPC Cir. 16-03, Adv. 18-01 | `L/U` | `[ ]` | `[ ]` | `[ ]` |
-| `[ ]` | [**#13 — AI Automated Decision-Making, Profiling & LLM SPI Redaction Guardrails**](https://github.com/raphaelmans/ph-compliance-lean/issues/13) | R.A. 10173, NPC Cir. 2022-04, NPC Adv. 2024-04, EO 131 | `L/U` | `[ ]` | `[ ]` | `[ ]` |
-| `[ ]` | [**#14 — Affirmative Clickwrap Assent & Electronic Contract Validity Gates**](https://github.com/raphaelmans/ph-compliance-lean/issues/14) | R.A. 8792 §§8–9/16, Civil Code (R.A. 386) | `L/U` | `[ ]` | `[ ]` | `[ ]` |
+| Status | Module / Issue | Primary Authorities | Research | Layer | T2 Lean | Oracle | T1 Counsel/CPA |
+| :---: | :--- | :--- | :--- | :---: | :---: | :---: | :---: |
+| `[x]` | **Core NPC DPO/DPS Registration Thresholds** *(included in [#1](https://github.com/raphaelmans/ph-compliance-lean/issues/1))* | R.A. 10173, NPC Circular 2022-04 (≥250 emp / ≥1,000 SPI / high-risk) | [`data-privacy-npc-compliance`](https://balaod.ph/research/data-privacy-npc-compliance) | `L/U` | `[x]` | `[x]` | `[ ]` |
+| `[ ]` | [**#11 — PIC vs. PIP Roles, Outsourcing DPA vs. Data Sharing & PI/SPI Lawful-Basis Gates**](https://github.com/raphaelmans/ph-compliance-lean/issues/11) | R.A. 10173 §§12–13, 2016 IRR §§20/44, NPC Cir. 2020-03 | [`data-privacy-npc-compliance`](https://balaod.ph/research/data-privacy-npc-compliance) | `L/U` | `[ ]` | `[ ]` | `[ ]` |
+| `[ ]` | [**#12 — 72-Hour Data Breach Notification, ASIR & Cross-Border Cloud Accountability**](https://github.com/raphaelmans/ph-compliance-lean/issues/12) | R.A. 10173 §§20(f)/21, IRR §§38–41/50, NPC Cir. 16-03, Adv. 18-01 | [`data-privacy-npc-compliance`](https://balaod.ph/research/data-privacy-npc-compliance) | `L/U` | `[ ]` | `[ ]` | `[ ]` |
+| `[ ]` | [**#13 — AI Automated Decision-Making, Profiling & LLM SPI Redaction Guardrails**](https://github.com/raphaelmans/ph-compliance-lean/issues/13) | R.A. 10173, NPC Cir. 2022-04, NPC Adv. 2024-04, EO 131 | [`data-privacy-npc-compliance`](https://balaod.ph/research/data-privacy-npc-compliance) *(EO 131 AI: Primary `.gov.ph` only)* | `L/U` | `[ ]` | `[ ]` | `[ ]` |
+| `[ ]` | [**#14 — Affirmative Clickwrap Assent & Electronic Contract Validity Gates**](https://github.com/raphaelmans/ph-compliance-lean/issues/14) | R.A. 8792 §§8–9/16, Civil Code (R.A. 386) | [`payments-ecommerce-bsp-dti`](https://balaod.ph/research/payments-ecommerce-bsp-dti) | `L/U` | `[ ]` | `[ ]` | `[ ]` |
 
 ### 1C · Digital Commerce, Consumer Protection, BSP Payments & Provider Policies (`P`)
-| Status | Module / Issue | Primary Authorities | Layer | T2 Lean | Oracle | T1 Counsel/CPA |
-| :---: | :--- | :--- | :---: | :---: | :---: | :---: |
-| `[ ]` | [**#15 — Internet Transactions Act, 7-Day Internal Redress & Advertising Guardrails**](https://github.com/raphaelmans/ph-compliance-lean/issues/15) | R.A. 11967 §§21–24, DTI OBD/Trustmark, R.A. 7394 Art. 50 | `L/U` | `[ ]` | `[ ]` | `[ ]` |
-| `[ ]` | [**#16 — BSP Payment Boundaries: Direct Billing vs. OPS, MAL & Closed-Loop EMI**](https://github.com/raphaelmans/ph-compliance-lean/issues/16) | R.A. 11127, BSP Cir. 1049, Cir. 1166, Cir. 1198 §§503.4–5 | `L/U` | `[ ]` | `[ ]` | `[ ]` |
-| `[ ]` | [**#3 — Mutable Provider Policy Layer (`P`) & Explicit Approval-Pending / Unknown States**](https://github.com/raphaelmans/ph-compliance-lean/issues/3) | PayMongo, Xendit PH, Paddle/MoR, Apple, Google Play, Meta, TikTok, GrabFood/foodpanda | `P/U` | `[ ]` | `[ ]` | `[ ]` |
+| Status | Module / Issue | Primary Authorities | Research | Layer | T2 Lean | Oracle | T1 Counsel/CPA |
+| :---: | :--- | :--- | :--- | :---: | :---: | :---: | :---: |
+| `[ ]` | [**#15 — Internet Transactions Act, 7-Day Internal Redress & Advertising Guardrails**](https://github.com/raphaelmans/ph-compliance-lean/issues/15) | R.A. 11967 §§21–24, DTI OBD/Trustmark, R.A. 7394 Art. 50 | [`payments-ecommerce-bsp-dti`](https://balaod.ph/research/payments-ecommerce-bsp-dti) | `L/U` | `[ ]` | `[ ]` | `[ ]` |
+| `[ ]` | [**#16 — BSP Payment Boundaries: Direct Billing vs. OPS, MAL & Closed-Loop EMI**](https://github.com/raphaelmans/ph-compliance-lean/issues/16) | R.A. 11127, BSP Cir. 1049, Cir. 1166, Cir. 1198 §§503.4–5 | [`payments-ecommerce-bsp-dti`](https://balaod.ph/research/payments-ecommerce-bsp-dti) | `L/U` | `[ ]` | `[ ]` | `[ ]` |
+| `[ ]` | [**#3 — Mutable Provider Policy Layer (`P`) & Explicit Approval-Pending / Unknown States**](https://github.com/raphaelmans/ph-compliance-lean/issues/3) | PayMongo, Xendit PH, Paddle/MoR, Apple, Google Play, Meta, TikTok, GrabFood/foodpanda | [`payments-ecommerce-bsp-dti`](https://balaod.ph/research/payments-ecommerce-bsp-dti) | `P/U` | `[ ]` | `[ ]` | `[ ]` |
 
 ### 1D · IP, Software Liability, Remote Hiring, Marketplace Ethics & Cross-Cutting Kernels
-| Status | Module / Issue | Primary Authorities | Layer | T2 Lean | Oracle | T1 Counsel/CPA |
-| :---: | :--- | :--- | :---: | :---: | :---: | :---: |
-| `[ ]` | [**#17 — Software Copyright, Contractor Trap, First-to-File Trademarks & POS Liability**](https://github.com/raphaelmans/ph-compliance-lean/issues/17) | R.A. 8293 §§122/123.1(b)/178.4, R.A. 8491, NIRC §264-B | `L/U` | `[ ]` | `[ ]` | `[ ]` |
-| `[ ]` | [**#18 — Startup Employer & Remote-Work Registration Triggers**](https://github.com/raphaelmans/ph-compliance-lean/issues/18) | R.A. 11199 (SSS), R.A. 11223 (PhilHealth), R.A. 9679 (Pag-IBIG), DOLE, R.A. 11165 | `L/U` | `[ ]` | `[ ]` | `[ ]` |
-| `[ ]` | [**#2 — Candidate Evidence Reuse != Transferred Permission & Dec 31 Permit Expiry**](https://github.com/raphaelmans/ph-compliance-lean/issues/2) | DTI/BIR/LGU separation, PD 856 / DOH IRR §3(5) year-end expiry | `L/E/U` | `[ ]` | `[ ]` | `[ ]` |
-| `[ ]` | [**#4 — Transitive Regulatory Shock Blast-Radius & Suspended-Rule Suppression**](https://github.com/raphaelmans/ph-compliance-lean/issues/4) | Rule lifecycle (`active / suspended / superseded / unreviewed`) | `L/P` | `[ ]` | `[ ]` | `[ ]` |
-| `[ ]` | [**#5 — Role-Separated Privilege Isolation & Direct-Billing Guardrails**](https://github.com/raphaelmans/ph-compliance-lean/issues/5) | Rule 130 §24(b), CPRA Canon II §17 / III §43, R.A. 9298, BSP Cir. 1198 | `L/U` | `[ ]` | `[ ]` | `[ ]` |
+| Status | Module / Issue | Primary Authorities | Research | Layer | T2 Lean | Oracle | T1 Counsel/CPA |
+| :---: | :--- | :--- | :--- | :---: | :---: | :---: | :---: |
+| `[ ]` | [**#17 — Software Copyright, Contractor Trap, First-to-File Trademarks & POS Liability**](https://github.com/raphaelmans/ph-compliance-lean/issues/17) | R.A. 8293 §§122/123.1(b)/178.4, R.A. 8491, NIRC §264-B | [`ip-software-licensing-liability`](https://balaod.ph/research/ip-software-licensing-liability) | `L/U` | `[ ]` | `[ ]` | `[ ]` |
+| `[ ]` | [**#18 — Startup Employer & Remote-Work Registration Triggers**](https://github.com/raphaelmans/ph-compliance-lean/issues/18) | R.A. 11199 (SSS), R.A. 11223 (PhilHealth), R.A. 9679 (Pag-IBIG), DOLE, R.A. 11165 | Primary `.gov.ph` only | `L/U` | `[ ]` | `[ ]` | `[ ]` |
+| `[ ]` | [**#2 — Candidate Evidence Reuse != Transferred Permission & Dec 31 Permit Expiry**](https://github.com/raphaelmans/ph-compliance-lean/issues/2) | DTI/BIR/LGU separation, PD 856 / DOH IRR §3(5) year-end expiry | [`entity-tax-location-jurisdiction`](https://balaod.ph/research/entity-tax-location-jurisdiction) | `L/E/U` | `[ ]` | `[ ]` | `[ ]` |
+| `[ ]` | [**#4 — Transitive Regulatory Shock Blast-Radius & Suspended-Rule Suppression**](https://github.com/raphaelmans/ph-compliance-lean/issues/4) | Rule lifecycle (`active / suspended / superseded / unreviewed`) | Primary `.gov.ph` only | `L/P` | `[ ]` | `[ ]` | `[ ]` |
+| `[ ]` | [**#5 — Role-Separated Privilege Isolation & Direct-Billing Guardrails**](https://github.com/raphaelmans/ph-compliance-lean/issues/5) | Rule 130 §24(b), CPRA Canon II §17 / III §43, R.A. 9298, BSP Cir. 1198 | [`legal-marketplace-cpra-ethics`](https://balaod.ph/research/legal-marketplace-cpra-ethics) | `L/U` | `[ ]` | `[ ]` | `[ ]` |
 
 ---
 

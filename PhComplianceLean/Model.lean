@@ -4,6 +4,7 @@
   DISCLAIMER: Experimental operational research model only — NOT official Philippine law,
   NOT legal or tax advice, and NOT reviewed by independent Philippine counsel or a CPA.
   Formal proofs establish internal consistency with this model only.
+  Authoritative `.gov.ph` source mappings for each `SourceAnchor.citationId` live in `SOURCES.md`.
 -/
 namespace PhComplianceLean
 
