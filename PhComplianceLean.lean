@@ -1,6 +1,7 @@
 import PhComplianceLean.Model
 import PhComplianceLean.Proofs
 import PhComplianceLean.Checks
+import PhComplianceLean.Modules.EvidenceReuse
 import PhComplianceLean.Modules.ShockRadar
 
 /-!
