@@ -1,6 +1,7 @@
 import PhComplianceLean.Model
 import PhComplianceLean.Proofs
 import PhComplianceLean.Checks
+import PhComplianceLean.Modules.StartupEmployerTriggers
 import PhComplianceLean.Modules.SoftwareIpLiability
 import PhComplianceLean.Modules.BspPaymentBoundaries
 import PhComplianceLean.Modules.ClickwrapAssent
