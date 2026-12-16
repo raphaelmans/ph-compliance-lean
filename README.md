@@ -135,7 +135,7 @@ Checked universally by the Lean 4 v4.37.0 kernel with **zero `sorry`** and **sta
 - `suspended_badge_deadline_never_marked_overdue` (RMC 113-2026 / 2026-10-26 BIR statement)
 - `micro_classification_strictly_below_3m` (RR 8-2024: `3,000,000` PHP is not Micro)
 - `existing_tin_routes_to_record_update_not_new_cor` (no duplicate TIN; required certificates still need review)
-- `guardrails_imply_cpra_bsp_compliance` (CPRA Canon II §17 / III §43 & BSP Cir. 1198)
+- `excluded_conduct_flags_are_false` (CPRA Canon II §17 / III §43 & BSP Cir. 1198) — the three flags are false by construction; this does not establish compliance or clearance.
 - Plus 3 fail-closed kernel checks in `PhComplianceLean/Checks.lean`.
 
 ## Quick Start & Differential Oracle CLI

@@ -342,17 +342,17 @@ theorem launchWithoutBspLicense_iff_directOrClosedLoop (arch : PaymentArchitectu
       (arch = .directBillingNoCustody ∨ arch = .closedLoopStoredValue) := by
   cases arch <;> decide
 
-/-- Supplementary Universal Theorem 8 (Alignment with `Model.lean` Platform Guardrails):
-    Whenever `f.holdsEscrowOrPooledFunds = true`, `Model.lean`'s `platformGuardrailsPass f`
+/-- Supplementary Universal Theorem 8 (Alignment with `Model.lean` Conduct Exclusions):
+    Whenever `f.holdsEscrowOrPooledFunds = true`, `Model.lean`'s `excludesListedConduct f`
     fails closed to `false`, matching the `.escalateBspMal` trigger on
     `.escrowOrCollectAndRemit`. -/
-theorem escrowOrPooledFunds_failsPlatformGuardrailsAndTriggersMal
-    (f : PlatformFeatureFlags)
+theorem escrowOrPooledFunds_failsExclusionAndEscalates
+    (f : EthicsFacts)
     (hEscrow : f.holdsEscrowOrPooledFunds = true) :
-    platformGuardrailsPass f = false ∧
+    excludesListedConduct f = false ∧
     evaluateBspBoundary .escrowOrCollectAndRemit = .escalateBspMal := by
   refine ⟨?_, rfl⟩
-  unfold platformGuardrailsPass
+  unfold excludesListedConduct
   simp [hEscrow]
 
 end PhComplianceLean.Modules.BspPaymentBoundaries

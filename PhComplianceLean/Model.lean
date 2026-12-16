@@ -289,14 +289,14 @@ def checklistRespectsPrereqsAux (seen : List StepId) : List StepId → Bool
 def checklistRespectsPrereqs (steps : List StepId) : Bool :=
   checklistRespectsPrereqsAux [] steps
 
-/-- Platform ethics & payment-rail guardrail model (CPRA Canon II §17, Canon III §43, BSP Cir. 1198). -/
-structure PlatformFeatureFlags where
+/-- Three conduct indicators only, not a legal sufficiency test (CPRA Canon II §17, Canon III §43, BSP Cir. 1198). -/
+structure EthicsFacts where
   allowsFeeSplitting : Bool
   allowsPaidFeaturedRank : Bool
   holdsEscrowOrPooledFunds : Bool
   deriving DecidableEq, Repr
 
-def platformGuardrailsPass (f : PlatformFeatureFlags) : Bool :=
+def excludesListedConduct (f : EthicsFacts) : Bool :=
   !f.allowsFeeSplitting && !f.allowsPaidFeaturedRank && !f.holdsEscrowOrPooledFunds
 
 end PhComplianceLean

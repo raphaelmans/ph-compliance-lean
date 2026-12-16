@@ -103,11 +103,11 @@ theorem ambiguous_profile_returns_unknown (p : FounderProfile)
   unfold classifyTaxRegime
   simp [h, TaxRegimeResult.isUnknown]
 
-/-- Theorem 9 (CPRA Canon II §17, Canon III §43 & BSP Circular 1198 guardrail invariant). -/
-theorem guardrails_imply_cpra_bsp_compliance (f : PlatformFeatureFlags)
-    (h : platformGuardrailsPass f = true) :
+/-- Theorem 9 (CPRA Canon II §17, Canon III §43 & BSP Circular 1198: Boolean exclusions only, not compliance). -/
+theorem excluded_conduct_flags_are_false (f : EthicsFacts)
+    (h : excludesListedConduct f = true) :
     f.allowsFeeSplitting = false ∧ f.allowsPaidFeaturedRank = false ∧ f.holdsEscrowOrPooledFunds = false := by
-  unfold platformGuardrailsPass at h
+  unfold excludesListedConduct at h
   cases h1 : f.allowsFeeSplitting <;> cases h2 : f.allowsPaidFeaturedRank <;> cases h3 : f.holdsEscrowOrPooledFunds <;> simp_all
 
 /-- Theorem 10 (Issue #1 — Unknown-Fact Guardrail): Any unknown relevant fact
