@@ -1,6 +1,7 @@
 import PhComplianceLean.Model
 import PhComplianceLean.Proofs
 import PhComplianceLean.Checks
+import PhComplianceLean.Modules.BspPaymentBoundaries
 import PhComplianceLean.Modules.ClickwrapAssent
 import PhComplianceLean.Modules.InternetTransactions
 import PhComplianceLean.Modules.DataPrivacyRoles

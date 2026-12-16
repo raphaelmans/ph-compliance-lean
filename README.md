@@ -50,7 +50,7 @@ Every module follows our deterministic verification pipeline (`Raw .gov.ph Sourc
 | Status | Module / Issue | Primary Authorities | Research | Layer | T2 Lean | Oracle | T1 Counsel/CPA |
 | :---: | :--- | :--- | :--- | :---: | :---: | :---: | :---: |
 | `[x]` | [**#15 — Internet Transactions Act, 7-Day Internal Redress & Advertising Guardrails**](https://github.com/raphaelmans/ph-compliance-lean/issues/15) | R.A. 11967 §§21–24, DTI OBD/Trustmark, R.A. 7394 Art. 50 | [`payments-ecommerce-bsp-dti`](https://balaod.ph/research/payments-ecommerce-bsp-dti) | `L/U` | `[x]` | `[ ]` | `[ ]` |
-| `[ ]` | [**#16 — BSP Payment Boundaries: Direct Billing vs. OPS, MAL & Closed-Loop EMI**](https://github.com/raphaelmans/ph-compliance-lean/issues/16) | R.A. 11127, BSP Cir. 1049, Cir. 1166, Cir. 1198 §§503.4–5 | [`payments-ecommerce-bsp-dti`](https://balaod.ph/research/payments-ecommerce-bsp-dti) | `L/U` | `[ ]` | `[ ]` | `[ ]` |
+| `[x]` | [**#16 — BSP Payment Boundaries: Direct Billing vs. OPS, MAL & Closed-Loop EMI**](https://github.com/raphaelmans/ph-compliance-lean/issues/16) | R.A. 11127, BSP Cir. 1049, Cir. 1166, Cir. 1198 §§503.4–5 | [`payments-ecommerce-bsp-dti`](https://balaod.ph/research/payments-ecommerce-bsp-dti) | `L/U` | `[x]` | `[ ]` | `[ ]` |
 | `[x]` | [**#3 — Mutable Provider Policy Layer (`P`) & Explicit Approval-Pending / Unknown States**](https://github.com/raphaelmans/ph-compliance-lean/issues/3) | PayMongo, Xendit PH, Paddle/MoR, Apple, Google Play, Meta, TikTok, GrabFood/foodpanda | [`payments-ecommerce-bsp-dti`](https://balaod.ph/research/payments-ecommerce-bsp-dti) | `P/U` | `[x]` | `[ ]` | `[ ]` |
 
 ### 1D · IP, Software Liability, Remote Hiring, Marketplace Ethics & Cross-Cutting Kernels
