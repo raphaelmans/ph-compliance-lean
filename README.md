@@ -6,9 +6,11 @@
 > This repository is an **early-stage experimental Proof of Concept (POC)** written in Lean 4, pending independent review by a Philippine-licensed attorney (Integrated Bar of the Philippines) and Certified Public Accountant (PRC/BOA).  
 > Lean 4 proofs establish **Tier 2: Formal Rule Proof (internal mathematical consistency with the encoded model only)** — they do **not** establish external legal truth, statutory effectivity, government clearance, or legal compliance. Always verify authoritative text directly from official `.gov.ph` sources and consult licensed Philippine counsel/CPAs. See [`DISCLAIMER.md`](./DISCLAIMER.md) before using or citing this repository.
 
-## Scope Transparency (Why the Umbrella Name)
+## Domain indexes
 
-`ph-compliance-lean` is structured as an umbrella formal-verification repository for Philippine regulatory domains organized into **Domain Indexes**. **Right now, active formalization covers only Index 1 (Philippine Digital Economy)** — covering software/AI/SaaS builders, POS developers, digital commerce, payment rails, privacy, and marketplace ethics. Future Philippine domains (Physical Food & Retail, Real Estate, Building & House Construction Permits, and Regulated Verticals) are tracked transparently below as **Planned / Not Yet Modeled** so *indexed scope* is never confused with *compiled and proved coverage*.
+- [**Index 1 · Philippine Digital Economy**](#domain-1) — the only domain with implemented Lean models. The initial 18 issue scopes cover bounded digital-business questions, not the whole economy.
+- [**Index 6 · Philippine Taxation**](./indexes/tax/README.md) — standalone research inventory. **225 candidate items**, not new proofs. Other domains link to the same tax questions instead of maintaining separate tax rules.
+- [**Indexes 2–5**](#planned-domains) — food and retail, property, building permits and regulated industries. Planned, not implemented.
 
 ## Companion Open Research (`balaod.ph/research`)
 
@@ -21,7 +23,11 @@ The source text controls. Guides are optional context; neither a guide nor a pro
 
 ---
 
+<a name="domain-1"></a>
+
 ## Active Index 1 — Philippine Digital Economy Coverage Checklist
+
+[Tax questions for digital businesses](./indexes/tax/README.md#digital-economy) · [What existing proofs can and cannot establish](./indexes/tax/README.md#digital-proof-reuse)
 
 **18 issue scopes, not exhaustive legal coverage.** The checked status column tracks the Lean task only. Issue #1 appears twice (core and privacy) and is the only CLI route. The 17 other modules are library imports, not new app integrations. Neither workflow verification (Tier 3) nor application parity (Tier 4) follows from a successful build.
 
@@ -66,16 +72,33 @@ The source text controls. Guides are optional context; neither a guide nor a pro
 
 ---
 
+## Index 6 · Philippine Taxation
+
+[Open the standalone tax index](./indexes/tax/README.md) · [Cross-domain map](./indexes/tax/README.md#domain-map) · [Implementation backlog](./indexes/tax/README.md#implementation-order)
+
+| Research inventory | Items | Implementation status |
+|---|---:|---|
+| [Income tax, business structures, gains and incentives](./indexes/tax/income.md) | 66 | Research only |
+| [VAT, withholding, percentage taxes, transfers, DST, excise and customs](./indexes/tax/transactions.md) | 78 | Research only |
+| [Administration, remedies, LGU, real property and regional taxation](./indexes/tax/administration.md) | 66 | Research only |
+| [Special taxes, regulatory charges and sector incentives](./indexes/tax/special-laws.md) | 15 | Research only |
+
+Each entry identifies the question, source, proposed proof and a failure or unresolved case. The inventory references relevant Index 1 work without counting it again. It does not implement a tax calculator, current filing calendar or professional review.
+
+---
+
+<a name="planned-domains"></a>
+
 ## Future Domain Indexes (Planned — Not Yet Modeled)
 
 These Philippine regulatory domains are **out of scope for the current POC** and listed here transparently as future index candidates once Index 1 reaches counsel-reviewed maturity:
 
 | Future Index | Domain Scope | Example Philippine Authorities (To Source-Pin Later) | Status |
 | :--- | :--- | :--- | :--- |
-| **Index 2 · Physical Food & Retail** | Brick-and-mortar restaurants, cloud kitchens, retail stores, physical-merchant POS | LGU Code (R.A. 7160), Sanitation Code (P.D. 856), BFP Fire Code (R.A. 9514), FDA AO 2014-0029 / AO 2024-0015 | Planned *(boundary stress-test only in `#2`/`#3`)* |
-| **Index 3 · Real Estate & Property** | Land transfers, condo/subdivision sales, broker/developer compliance, property taxation | Property Registration Decree (P.D. 1529), DHSUD / P.D. 957, RESA (R.A. 9646), BIR CGT / DST / eCAR, LGU Transfer Tax & RPT | Planned — Not Yet Modeled |
-| **Index 4 · Building & House Permits** | Residential & commercial construction, renovation, occupancy clearances | National Building Code (P.D. 1096), LGU Office of the Building Official (OBO), Locational/Zoning Clearance, BFP FSEC/FSIC (R.A. 9514), Occupancy Permits | Planned — Not Yet Modeled |
-| **Index 5 · Regulated Industry Verticals** | Fintech/VASP/Lending apps, Healthcare/Telemedicine, EdTech | BSP VASP / SEC Lending (R.A. 9474), DOH/FDA Health Regulations, DepEd/CHED rules | Planned — Not Yet Modeled |
+| <a name="domain-2"></a>**Index 2 · Physical Food & Retail** | Brick-and-mortar restaurants, cloud kitchens, retail stores, physical-merchant POS · [Food and retail tax references](./indexes/tax/README.md#food-and-retail) | LGU Code (R.A. 7160), Sanitation Code (P.D. 856), BFP Fire Code (R.A. 9514), FDA AO 2014-0029 / AO 2024-0015 | Planned *(boundary stress-test only in `#2`/`#3`)* |
+| <a name="domain-3"></a>**Index 3 · Real Estate & Property** | Land transfers, condo/subdivision sales, broker/developer compliance, property taxation · [Property tax references](./indexes/tax/README.md#real-estate-and-property) | Property Registration Decree (P.D. 1529), DHSUD / P.D. 957, RESA (R.A. 9646), BIR CGT / DST / eCAR, LGU Transfer Tax & RPT | Planned — Not Yet Modeled |
+| <a name="domain-4"></a>**Index 4 · Building & House Permits** | Residential & commercial construction, renovation, occupancy clearances · [Construction tax references](./indexes/tax/README.md#construction-and-permits) | National Building Code (P.D. 1096), LGU Office of the Building Official (OBO), Locational/Zoning Clearance, BFP FSEC/FSIC (R.A. 9514), Occupancy Permits | Planned — Not Yet Modeled |
+| <a name="domain-5"></a>**Index 5 · Regulated Industry Verticals** | Fintech/VASP/Lending apps, Healthcare/Telemedicine, EdTech · [Regulated sectors tax references](./indexes/tax/README.md#regulated-industries) | BSP VASP / SEC Lending (R.A. 9474), DOH/FDA Health Regulations, DepEd/CHED rules | Planned — Not Yet Modeled |
 
 ---
 
