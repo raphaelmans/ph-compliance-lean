@@ -60,7 +60,7 @@ Every module follows our deterministic verification pipeline (`Raw .gov.ph Sourc
 | `[ ]` | [**#18 — Startup Employer & Remote-Work Registration Triggers**](https://github.com/raphaelmans/ph-compliance-lean/issues/18) | R.A. 11199 (SSS), R.A. 11223 (PhilHealth), R.A. 9679 (Pag-IBIG), DOLE, R.A. 11165 | Primary `.gov.ph` only | `L/U` | `[ ]` | `[ ]` | `[ ]` |
 | `[x]` | [**#2 — Candidate Evidence Reuse != Transferred Permission & Dec 31 Permit Expiry**](https://github.com/raphaelmans/ph-compliance-lean/issues/2) | DTI/BIR/LGU separation, PD 856 / DOH IRR §3(5) year-end expiry | [`entity-tax-location-jurisdiction`](https://balaod.ph/research/entity-tax-location-jurisdiction) | `L/E/U` | `[x]` | `[ ]` | `[ ]` |
 | `[x]` | [**#4 — Transitive Regulatory Shock Blast-Radius & Suspended-Rule Suppression**](https://github.com/raphaelmans/ph-compliance-lean/issues/4) | Rule lifecycle (`active / suspended / superseded / unreviewed`) | Primary `.gov.ph` only | `L/P` | `[x]` | `[ ]` | `[ ]` |
-| `[ ]` | [**#5 — Role-Separated Privilege Isolation & Direct-Billing Guardrails**](https://github.com/raphaelmans/ph-compliance-lean/issues/5) | Rule 130 §24(b), CPRA Canon II §17 / III §43, R.A. 9298, BSP Cir. 1198 | [`legal-marketplace-cpra-ethics`](https://balaod.ph/research/legal-marketplace-cpra-ethics) | `L/U` | `[ ]` | `[ ]` | `[ ]` |
+| `[x]` | [**#5 — Role-Separated Privilege Isolation & Direct-Billing Guardrails**](https://github.com/raphaelmans/ph-compliance-lean/issues/5) | Rule 130 §24(b), CPRA Canon II §17 / III §43, R.A. 9298, BSP Cir. 1198 | [`legal-marketplace-cpra-ethics`](https://balaod.ph/research/legal-marketplace-cpra-ethics) | `L/U` | `[x]` | `[ ]` | `[ ]` |
 
 ---
 
