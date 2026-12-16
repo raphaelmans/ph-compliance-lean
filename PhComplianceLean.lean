@@ -1,6 +1,7 @@
 import PhComplianceLean.Model
 import PhComplianceLean.Proofs
 import PhComplianceLean.Checks
+import PhComplianceLean.Modules.AiGovernancePrivacy
 import PhComplianceLean.Modules.DataBreachCrossBorder
 import PhComplianceLean.Modules.OpcForeignIncome
 import PhComplianceLean.Modules.MarketplaceWithholding
