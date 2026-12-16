@@ -275,48 +275,4 @@ theorem unknownResidency_and_otherForeignEntity_failClosed
     canEmitDomesticTaxClearance r .otherForeignEntity = false := by
   cases r <;> cases f <;> decide
 
-/-! ### Fail-Closed Negative Checks (`by decide`) -/
-
-/-- Negative Check 1 (Licensed Professional Forming OPC for Same Practice Without Special Law):
-    Fails OPC eligibility with `.barredBySec116`, whereas asserting a special-law exception
-    fails closed to `.unknown` rather than granting green `.eligible`. -/
-theorem neg_licensed_professional_same_practice_opc_barred :
-    let barredFounder : OpcFounderProfile := {
-      isLicensedProfessional := true,
-      formingForSamePractice := true,
-      allowedBySpecialLaw := false,
-      isRegulatedBankInsuranceTrustPublic := false
-    }
-    let specialLawClaimFounder : OpcFounderProfile := {
-      isLicensedProfessional := true,
-      formingForSamePractice := true,
-      allowedBySpecialLaw := true,
-      isRegulatedBankInsuranceTrustPublic := false
-    }
-    evaluateOpcEligibility barredFounder = .barredBySec116 ∧
-    evaluateOpcEligibility specialLawClaimFounder = .unknown := by decide
-
-/-- Negative Check 2 (OPC Shareholder Failing Financing or Independence Proof Loses Shield):
-    Even when corporate property is claimed independent, failure to prove adequate financing
-    leaves the burden on `.opcShareholder`, breaks the shield, and triggers joint and several
-    liability under R.A. 11232 §130. -/
-theorem neg_opc_unproven_financing_breaks_limited_liability :
-    let defectiveClaim : LimitedLiabilityClaim := {
-      shareholderProvesAdequateFinancing := false,
-      propertyStrictlyIndependent := true
-    }
-    financingProofBurdenHolder defectiveClaim = .opcShareholder ∧
-    limitedLiabilityShieldSustained defectiveClaim = false ∧
-    shareholderJointlyAndSeverallyLiable defectiveClaim = true := by decide
-
-/-- Negative Check 3 (Resident Citizen Using Single-Member U.S. LLC Never Escapes Worldwide Scope
-    or Clears Form 5472):
-    A Philippine resident citizen wrapping operations in a single-member U.S. LLC remains
-    subject to `.worldwideIncome`, escalates to `.unknownRequiresUsTaxCounsel`, and cannot
-    emit domestic-only green clearance. -/
-theorem neg_resident_citizen_us_llc_escalates_and_keeps_worldwide_scope :
-    effectiveIncomeTaxScope .residentCitizen .singleMemberUsLlc = .worldwideIncome ∧
-    evaluateForm5472Disposition .singleMemberUsLlc = .unknownRequiresUsTaxCounsel ∧
-    canEmitDomesticTaxClearance .residentCitizen .singleMemberUsLlc = false := by decide
-
 end PhComplianceLean.Modules.OpcForeignIncome

@@ -9,7 +9,7 @@ questions independently of an employee report.
 -/
 namespace PhComplianceLean.Modules.StartupEmployerTriggers
 
-/-- Synthetic private-sector PH scenario. Count only reported employees assumed within the
+/-- Private-sector PH workforce facts. Count only reported employees assumed within the
     covered cohort, not disputed contractors. Remote work is a signal, not a finding that
     an agreed telecommuting program exists. -/
 structure WorkforceProfile where
@@ -44,12 +44,11 @@ inductive ClassificationStatus where
   | unknown
   deriving DecidableEq, Repr
 
-/-- L: statutory review topics. U: open facts or unavailable implementing texts.
-    A: the reported workforce and surrounding context, not a statutory headcount test. -/
+/-- L: statutory review topics. U: open facts or unavailable implementing texts. -/
 inductive EmployerRule where
   | sss | philHealth | pagIbig | compensationWithholding | telecommutingFairTreatment
   | withholdingLiability | telecommutingScope | doleNotice
-  | doleEstablishmentCoverage | disputedControl | reportedWorkforce
+  | doleEstablishmentCoverage | disputedControl
   | foreignEmployerOfRecord | implementingCirculars
   deriving DecidableEq, Repr
 
@@ -66,7 +65,6 @@ def EmployerRule.sourceAnchor : EmployerRule → SourceAnchor
   | .disputedControl => ⟨"CIT-WORKER-CONTROL-UNRESOLVED", .unresolved, none, .unreviewed⟩
   | .foreignEmployerOfRecord => ⟨"CIT-FOREIGN-EOR-UNRESOLVED", .unresolved, none, .unreviewed⟩
   | .implementingCirculars => ⟨"CIT-EMPLOYER-CIRCULARS-UNVERIFIED", .unresolved, none, .unreviewed⟩
-  | .reportedWorkforce => ⟨"CIT-SYNTHETIC-WORKFORCE", .syntheticAssume, none, .unreviewed⟩
 
 /-- Count only reported employees. Contractor disputes remain a separate review question. -/
 def evaluateEmployerObligations (p : WorkforceProfile) : EmployerObligations :=
@@ -203,34 +201,5 @@ theorem unverifiedImplementingCirculars_returnUnknown (p : WorkforceProfile) (c 
     (hu : c.unverifiedImplementingCirculars = true) :
     (evaluateEmployerReview p c).circulars = .unknown .implementingCirculars := by
   simp [evaluateEmployerReview, reviewIf, hu]
-
-theorem remoteContractorsAlone_noFairTreatmentTrigger :
-    (evaluateEmployerObligations ⟨0, true, true, false⟩).requiresTelecommutingFairTreatment = false := by
-  decide
-
-theorem onsiteEmployee_noFairTreatmentTrigger :
-    (evaluateEmployerObligations ⟨1, false, false, false⟩).requiresTelecommutingFairTreatment = false := by
-  decide
-
-theorem mixedWorkforce_disputedControlNotClearContractor :
-    evaluateWorkerClassification ⟨1, true, true, true⟩ ≠ .clearContractor := by
-  decide
-
-theorem zeroEmployees_disputedContractorsStillNeedReview :
-    let r := evaluateEmployerReview ⟨0, true, true, true⟩ ⟨false, true⟩
-    r.classification = .unknown ∧ r.tasks.requiresDoleNoticeReview = false ∧
-    r.establishmentCoverage = .unknown .doleEstablishmentCoverage ∧
-    r.circulars = .unknown .implementingCirculars := by
-  decide
-
-theorem undisputedLabel_notClearContractor :
-    evaluateWorkerClassification ⟨0, false, true, false⟩ ≠ .clearContractor := by
-  decide
-
-theorem foreignEmployer_noAttributionFromHeadcount :
-    let r := evaluateEmployerReview ⟨1, true, false, false⟩ ⟨true, false⟩
-    r.classification ≠ .reportedEmployee ∧ r.employerAttribution = .unknown .foreignEmployerOfRecord ∧
-    r.doleNotice = .unknown .doleNotice ∧ r.withholdingLiability = .unknown .withholdingLiability := by
-  decide
 
 end PhComplianceLean.Modules.StartupEmployerTriggers

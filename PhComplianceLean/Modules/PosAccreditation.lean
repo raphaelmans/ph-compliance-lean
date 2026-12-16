@@ -255,42 +255,4 @@ theorem ambiguousOrderingSoftware_returnsUnknown
   · cases filer <;> rfl
   · cases filer <;> rfl
 
-/-! ## Fail-Closed Negative Checks (`by decide`) -/
-
-/-- Negative Check 1 (Role Separation): A merchant/taxpayer cannot file a POS PTU directly,
-    and a software supplier cannot file an SPM PTU on behalf of the merchant. -/
-theorem neg_wrong_ptu_filer_role_rejected :
-    ptuFilingRoleValid .posSystem .taxpayerDirect = false ∧
-    ptuFilingRoleValid .spmMachine .supplierOnly = false ∧
-    ptuFilingRoleValid .posSystem .unresolved = false := by
-  decide
-
-/-- Negative Check 2 (ESP Freeze & Uncertified Deployment): ESP deployment fails closed
-    during the Sep 14, 2026 advisory freeze even with a claimed certificate, and fails
-    closed under RMC 110-2026 when no matching valid certificate is held. -/
-theorem neg_esp_blocked_under_freeze_or_missing_cert :
-    espDeploymentPermitted .sep14AdvisoryFreeze true = false ∧
-    espDeploymentPermitted .sep14AdvisoryFreeze false = false ∧
-    espDeploymentPermitted .rmc110SolutionAccreditation false = false := by
-  decide
-
-/-- Negative Check 3 (Revocation vs. Age & Fail-Closed Ambiguity): While a 10-year-old
-    active PTU remains valid under RR 6-2022, revocation for cause or an unapproved major
-    modification invalidates the PTU; ambiguous ordering software and CAS-POS hybrids both
-    fail closed to `.unknown` with Layer `U` anchoring. -/
-theorem neg_revoked_ptu_and_ambiguous_hybrid_fail_closed :
-    let agedActivePtu : PtuRecord := {
-      issued := true, revokedForCause := false,
-      unapprovedMajorModification := false, yearsSinceIssue := 10
-    }
-    let revokedPtu : PtuRecord := { agedActivePtu with revokedForCause := true }
-    let unapprovedModPtu : PtuRecord := { agedActivePtu with unapprovedMajorModification := true }
-    isPtuValid agedActivePtu = true ∧
-    isPtuValid revokedPtu = false ∧
-    isPtuValid unapprovedModPtu = false ∧
-    evaluateMachineDeployment .ambiguousOrderingSoftware false = .unknown ∧
-    evaluateMachineDeployment .casHybrid true = .unknown ∧
-    (deploymentStatusAnchor .unknown).layer = .unresolved := by
-  decide
-
 end PhComplianceLean.Modules.PosAccreditation

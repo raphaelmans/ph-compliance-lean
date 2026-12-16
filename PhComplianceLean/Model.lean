@@ -1,3 +1,5 @@
+import PhComplianceLean.Common
+
 /-!
   PhComplianceLean.Model
 
@@ -7,44 +9,6 @@
   Authoritative `.gov.ph` source mappings for each `SourceAnchor.citationId` live in `SOURCES.md`.
 -/
 namespace PhComplianceLean
-
-/-- Evidence layer taxonomy separating statutory rules from mutable provider policy and unknowns. -/
-inductive EvidenceLayer where
-  | lawRegulator      -- L: statute / regulator rule (pending professional interpretation)
-  | providerPolicy    -- P: mutable private provider policy (never a legal exemption)
-  | localExample      -- E: named local LGU illustration (never exported nationwide)
-  | syntheticAssume   -- A: synthetic fixture assumption
-  | unresolved        -- U: missing fact or open judgment
-  deriving DecidableEq, Repr
-
-def EvidenceLayer.code : EvidenceLayer → String
-  | .lawRegulator => "L"
-  | .providerPolicy => "P"
-  | .localExample => "E"
-  | .syntheticAssume => "A"
-  | .unresolved => "U"
-
-/-- Lifecycle status of an encoded statutory or provider rule. -/
-inductive RuleStatus where
-  | active
-  | suspended
-  | superseded
-  | unreviewed
-  deriving DecidableEq, Repr
-
-def RuleStatus.code : RuleStatus → String
-  | .active => "active"
-  | .suspended => "suspended"
-  | .superseded => "superseded"
-  | .unreviewed => "unreviewed"
-
-/-- Source-lock metadata pinning each rule to a citation ID, layer, optional effective date, and status. -/
-structure SourceAnchor where
-  citationId : String
-  layer : EvidenceLayer
-  effectiveDate : Option String
-  status : RuleStatus
-  deriving DecidableEq, Repr
 
 /-- Categorical status flags (Zero-SPI; never street addresses, TIN strings, or medical records). -/
 inductive LocalityStatus where
@@ -70,20 +34,12 @@ inductive CommencementTrigger where
   | unknown
   deriving DecidableEq, Repr
 
-/-- Philippine business entity types in the bounded digital-business vertical slice. -/
-inductive EntityType where
-  | soleProp
-  | opc
-  | corp
-  deriving DecidableEq, Repr
-
 /-- Coordinated compliance lanes (non-linear: BIR timing is NOT gated behind every LGU permit). -/
 inductive ComplianceLane where
   | namingLane
   | lguPremisesLane
   | birTaxLane
   | privacyLane
-  | platformPrepLane
   deriving DecidableEq, Repr
 
 def ComplianceLane.code : ComplianceLane → String
@@ -91,7 +47,6 @@ def ComplianceLane.code : ComplianceLane → String
   | .lguPremisesLane => "lgu_premises"
   | .birTaxLane => "bir_tax"
   | .privacyLane => "privacy"
-  | .platformPrepLane => "platform_prep"
 
 /-- Tax regime classification with explicit `unknown` variant so ambiguous fact patterns
     never fabricate legal certainty. -/
@@ -127,7 +82,7 @@ inductive JurisdictionScope where
   | localRdo
   deriving DecidableEq, Repr
 
-/-- Bounded compliance preparation steps in the synthetic vertical slice. -/
+/-- Bounded compliance preparation steps in this model. -/
 inductive StepId where
   | dtiBn
   | secOpc
@@ -142,7 +97,6 @@ inductive StepId where
   | birVatRegistration
   | npcBaselineDpa
   | npcDpoRegistration
-  | gatewayKybReady
   | legacyBirArf500          -- Abolished under EOPT Act R.A. 11976 §34; must NEVER be scheduled
   | onlineBadgeOverdueTask   -- Suspended under RMC 113-2026 / 2026-10-26 BIR statement; must NEVER be overdue
   deriving DecidableEq, Repr
@@ -161,7 +115,6 @@ def StepId.code : StepId → String
   | .birVatRegistration => "bir_vat_registration"
   | .npcBaselineDpa => "npc_baseline_dpa"
   | .npcDpoRegistration => "npc_dpo_registration"
-  | .gatewayKybReady => "gateway_kyb_ready"
   | .legacyBirArf500 => "legacy_bir_arf_500"
   | .onlineBadgeOverdueTask => "online_badge_overdue_task"
 
@@ -171,7 +124,6 @@ def StepId.lane : StepId → ComplianceLane
   | .birCorPrimary | .birRecordUpdate | .birTinStatusUnresolved | .birAtpInvoicing
     | .birVatRegistration | .legacyBirArf500 | .onlineBadgeOverdueTask => .birTaxLane
   | .npcBaselineDpa | .npcDpoRegistration => .privacyLane
-  | .gatewayKybReady => .platformPrepLane
 
 def StepId.sourceAnchor : StepId → SourceAnchor
   | .dtiBn => { citationId := "CIT-RA-863", layer := .lawRegulator, effectiveDate := none, status := .active }
@@ -187,11 +139,10 @@ def StepId.sourceAnchor : StepId → SourceAnchor
   | .birVatRegistration => { citationId := "CIT-RA-11976", layer := .lawRegulator, effectiveDate := some "2024-01-22", status := .active }
   | .npcBaselineDpa => { citationId := "CIT-RA-10173", layer := .lawRegulator, effectiveDate := some "2012-09-08", status := .active }
   | .npcDpoRegistration => { citationId := "CIT-NPC-2022-04", layer := .lawRegulator, effectiveDate := none, status := .unreviewed }
-  | .gatewayKybReady => { citationId := "CIT-BSP-1198", layer := .providerPolicy, effectiveDate := none, status := .unreviewed }
   | .legacyBirArf500 => { citationId := "CIT-BIR-ARF-500-LEGACY", layer := .lawRegulator, effectiveDate := some "2024-01-22", status := .superseded }
   | .onlineBadgeOverdueTask => { citationId := "CIT-RMC-113-2026", layer := .lawRegulator, effectiveDate := none, status := .suspended }
 
-/-- Categorical / numeric synthetic profile (status flags only; zero PII). -/
+/-- Categorical / numeric facts (status flags only; zero PII). -/
 structure FounderProfile where
   entity : EntityType
   annualGrossSalesPhp : Nat
@@ -201,7 +152,6 @@ structure FounderProfile where
   employees : Nat
   spiRecords : Nat
   highRiskCoreProcessing : Bool
-  needsPhGatewayKyb : Bool
   hasMixedOrCrossBorderAmbiguity : Bool
   locality : LocalityStatus := .resolved
   premisesUse : PremisesUseStatus := .allowed
@@ -284,8 +234,7 @@ def entityRegStep : EntityType → StepId
     1. Naming lane (DTI / SEC)
     2. LGU premises lane (unresolved if locality/premises unknown — never exports local example)
     3. BIR tax lane (NOT gated behind LGU permits per RMC 91-2024 Q3/Q8; existing TIN -> record update)
-    4. Privacy lane (Day-1 DPA baseline + NPC Circular 2022-04 threshold)
-    5. Platform prep lane (Layer P, separate from government clearance) -/
+    4. Privacy lane (Day-1 DPA baseline + NPC Circular 2022-04 threshold) -/
 def generateChecklist (p : FounderProfile) : List StepId :=
   let naming : List StepId := [entityRegStep p.entity]
   let lgu : List StepId :=
@@ -301,16 +250,17 @@ def generateChecklist (p : FounderProfile) : List StepId :=
   let birWithVat := if requiresVat p then birBase ++ [.birVatRegistration] else birBase
   let privacy : List StepId :=
     if requiresNpcDpoRegistration p then [.npcBaselineDpa, .npcDpoRegistration] else [.npcBaselineDpa]
-  let platform : List StepId :=
-    if p.needsPhGatewayKyb then [.gatewayKybReady] else []
-  naming ++ lgu ++ birWithVat ++ privacy ++ platform
+  naming ++ lgu ++ birWithVat ++ privacy
+
+/-- Presence of a track (including unresolved status) is not completed registration. -/
+def hasBirTrack (seen : List StepId) : Bool :=
+  seen.contains .birCorPrimary || seen.contains .birRecordUpdate || seen.contains .birTinStatusUnresolved
 
 /-- Non-linear prerequisite predicate: BIR registration/update depends on entity naming,
     NEVER on completed LGU permits (RMC 91-2024 Q3/Q8). Abolished and suspended-overdue steps
     are always rejected. -/
 def prereqsSatisfied (seen : List StepId) (step : StepId) : Bool :=
   let hasEntity := seen.contains .dtiBn || seen.contains .secOpc || seen.contains .secCorp
-  let hasBirTrack := seen.contains .birCorPrimary || seen.contains .birRecordUpdate || seen.contains .birTinStatusUnresolved
   match step with
   | .dtiBn => true
   | .secOpc => true
@@ -322,10 +272,9 @@ def prereqsSatisfied (seen : List StepId) (step : StepId) : Bool :=
   | .birRecordUpdate => hasEntity
   | .birTinStatusUnresolved => hasEntity
   | .birAtpInvoicing => seen.contains .birCorPrimary || seen.contains .birRecordUpdate
-  | .birVatRegistration => hasBirTrack
+  | .birVatRegistration => hasBirTrack seen
   | .npcBaselineDpa => true
   | .npcDpoRegistration => seen.contains .npcBaselineDpa
-  | .gatewayKybReady => hasBirTrack
   | .legacyBirArf500 => false
   | .onlineBadgeOverdueTask => false
 
@@ -349,53 +298,5 @@ structure PlatformFeatureFlags where
 
 def platformGuardrailsPass (f : PlatformFeatureFlags) : Bool :=
   !f.allowsFeeSplitting && !f.allowsPaidFeaturedRank && !f.holdsEscrowOrPooledFunds
-
-/-- Documentation firewall & primary-source citation graph models. -/
-inductive CitationStatus where
-  | active
-  | superseded
-  deriving DecidableEq, Repr
-
-structure CitationEntry where
-  id : String
-  docSlug : String
-  headingAnchor : String
-  status : CitationStatus
-  deriving DecidableEq, Repr
-
-structure ResearchDoc where
-  slug : String
-  isPublic : Bool
-  anchors : List String
-  citedIds : List String
-  reviewedBy : Option String
-  claimsCounselVerified : Bool
-  deriving DecidableEq, Repr
-
-def findCitation (reg : List CitationEntry) (cid : String) : Option CitationEntry :=
-  reg.find? (fun c => c.id == cid)
-
-def findDoc (docs : List ResearchDoc) (slug : String) : Option ResearchDoc :=
-  docs.find? (fun d => d.slug == slug)
-
-def firewallPasses (published : List ResearchDoc) : Bool :=
-  published.all (fun d => d.isPublic)
-
-def citationsPass (reg : List CitationEntry) (published : List ResearchDoc) : Bool :=
-  published.all fun doc =>
-    doc.citedIds.all fun cid =>
-      match findCitation reg cid with
-      | none => false
-      | some c =>
-        c.status == .active &&
-        match findDoc published c.docSlug with
-        | none => false
-        | some targetDoc => targetDoc.isPublic && targetDoc.anchors.contains c.headingAnchor
-
-def reviewAttributionHonest (published : List ResearchDoc) : Bool :=
-  published.all fun doc =>
-    match doc.reviewedBy with
-    | none => !doc.claimsCounselVerified
-    | some _ => true
 
 end PhComplianceLean

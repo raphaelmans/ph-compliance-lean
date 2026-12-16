@@ -53,7 +53,7 @@ theorem npc_threshold_triggers_dpo_reg (p : FounderProfile)
   simp [hnpc]
 
 private theorem checklist_valid_for_branches
-    (e : EntityType) (locOk : Bool) (tin : TinStatus) (v n k : Bool) :
+    (e : EntityType) (locOk : Bool) (tin : TinStatus) (v n : Bool) :
     checklistRespectsPrereqs (
       [entityRegStep e] ++
       (if locOk then [.lguBarangay, .lguMayorsPermit] else [.lguLocalityUnresolved]) ++
@@ -62,20 +62,19 @@ private theorem checklist_valid_for_branches
         | .existsStatusOnly => [.birRecordUpdate, .birAtpInvoicing]
         | .unknown => [.birTinStatusUnresolved]
        if v then birBase ++ [.birVatRegistration] else birBase) ++
-      (if n then [.npcBaselineDpa, .npcDpoRegistration] else [.npcBaselineDpa]) ++
-      (if k then [.gatewayKybReady] else [])
+      (if n then [.npcBaselineDpa, .npcDpoRegistration] else [.npcBaselineDpa])
     ) = true := by
-  cases e <;> cases locOk <;> cases tin <;> cases v <;> cases n <;> cases k <;> decide
+  cases e <;> cases locOk <;> cases tin <;> cases v <;> cases n <;> decide
 
 /-- Theorem 6 (Universal Non-Linear Prerequisite Soundness): Every generated checklist respects all prerequisites. -/
 theorem checklist_always_topologically_valid (p : FounderProfile) :
     checklistRespectsPrereqs (generateChecklist p) = true := by
   unfold generateChecklist
   exact checklist_valid_for_branches p.entity (p.locality == .resolved && p.premisesUse == .allowed)
-    p.existingTin (requiresVat p) (requiresNpcDpoRegistration p) p.needsPhGatewayKyb
+    p.existingTin (requiresVat p) (requiresNpcDpoRegistration p)
 
 private theorem no_obsolete_or_overdue_for_branches
-    (e : EntityType) (locOk : Bool) (tin : TinStatus) (v n k : Bool) (target : StepId)
+    (e : EntityType) (locOk : Bool) (tin : TinStatus) (v n : Bool) (target : StepId)
     (ht : target = .legacyBirArf500 ∨ target = .onlineBadgeOverdueTask) :
     target ∉ (
       [entityRegStep e] ++
@@ -85,18 +84,17 @@ private theorem no_obsolete_or_overdue_for_branches
         | .existsStatusOnly => [.birRecordUpdate, .birAtpInvoicing]
         | .unknown => [.birTinStatusUnresolved]
        if v then birBase ++ [.birVatRegistration] else birBase) ++
-      (if n then [.npcBaselineDpa, .npcDpoRegistration] else [.npcBaselineDpa]) ++
-      (if k then [.gatewayKybReady] else [])
+      (if n then [.npcBaselineDpa, .npcDpoRegistration] else [.npcBaselineDpa])
     ) := by
   rcases ht with rfl | rfl <;>
-    (cases e <;> cases locOk <;> cases tin <;> cases v <;> cases n <;> cases k <;> decide)
+    (cases e <;> cases locOk <;> cases tin <;> cases v <;> cases n <;> decide)
 
 /-- Theorem 7 (EOPT Act R.A. 11976 §34): Legacy PHP 500 BIR Annual Registration Fee is never scheduled. -/
 theorem bir_arf_500_never_scheduled (p : FounderProfile) :
     StepId.legacyBirArf500 ∉ generateChecklist p := by
   unfold generateChecklist
   exact no_obsolete_or_overdue_for_branches p.entity (p.locality == .resolved && p.premisesUse == .allowed)
-    p.existingTin (requiresVat p) (requiresNpcDpoRegistration p) p.needsPhGatewayKyb .legacyBirArf500 (Or.inl rfl)
+    p.existingTin (requiresVat p) (requiresNpcDpoRegistration p) .legacyBirArf500 (Or.inl rfl)
 
 /-- Theorem 8 (Non-UPL Safety Invariant): Ambiguous mixed/cross-border profiles always return `unknown`. -/
 theorem ambiguous_profile_returns_unknown (p : FounderProfile)
@@ -144,7 +142,7 @@ theorem suspended_badge_deadline_never_marked_overdue (p : FounderProfile) :
   · decide
   · unfold generateChecklist
     exact no_obsolete_or_overdue_for_branches p.entity (p.locality == .resolved && p.premisesUse == .allowed)
-      p.existingTin (requiresVat p) (requiresNpcDpoRegistration p) p.needsPhGatewayKyb .onlineBadgeOverdueTask (Or.inr rfl)
+      p.existingTin (requiresVat p) (requiresNpcDpoRegistration p) .onlineBadgeOverdueTask (Or.inr rfl)
 
 /-- Theorem 13 (Issue #1 — RR 8-2024 Strict Micro Classification):
     Micro taxpayer is strictly `< 3,000,000` PHP; exactly `3,000,000` PHP is NOT Micro. -/
@@ -167,6 +165,6 @@ theorem existing_tin_routes_to_record_update_not_new_cor (p : FounderProfile)
   constructor
   · cases requiresVat p <;> simp
   · cases p.entity <;> cases (p.locality == .resolved && p.premisesUse == .allowed) <;>
-      cases requiresVat p <;> cases requiresNpcDpoRegistration p <;> cases p.needsPhGatewayKyb <;> decide
+      cases requiresVat p <;> cases requiresNpcDpoRegistration p <;> decide
 
 end PhComplianceLean.Proofs

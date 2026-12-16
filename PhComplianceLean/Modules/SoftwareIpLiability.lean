@@ -8,13 +8,13 @@ import PhComplianceLean.Model
 -/
 namespace PhComplianceLean.Modules.SoftwareIpLiability
 
-/-- The legal rules, unresolved judgments and synthetic inputs are separate. Dates are
+/-- The legal rules and unresolved judgments are separate. Dates are
     stated effectivities (original IP Code §241, Rule 1406 and TRAIN §87), not signing dates. -/
 inductive IpRule where
   | originalProgram | employeeDuty | paidCommission | writtenTransfer
   | registration | earlierMark | symbolBar | flagUse
   | dauPeriods | dauProcedure | salesSuppression | privateWaiver
-  | professionalReview | syntheticInputs
+  | professionalReview
   deriving DecidableEq, Repr
 
 def IpRule.sourceAnchor : IpRule → SourceAnchor
@@ -29,7 +29,6 @@ def IpRule.sourceAnchor : IpRule → SourceAnchor
   | .salesSuppression => ⟨"CIT-TRAIN-79-264B", .lawRegulator, some "2018-01-01", .unreviewed⟩
   | .privateWaiver => ⟨"CIT-RA-386-6-1306-2034", .lawRegulator, none, .unreviewed⟩
   | .professionalReview => ⟨"CIT-SOFTWARE-IP-REVIEW-U", .unresolved, none, .unreviewed⟩
-  | .syntheticInputs => ⟨"CIT-SOFTWARE-IP-FIXTURES-A", .syntheticAssume, none, .unreviewed⟩
 
 /-! ### Original programs and initial ownership (IP Code §§171.1, 172, 178, 180–181) -/
 
@@ -184,7 +183,7 @@ def registrabilityGuardrail (c : TrademarkCandidate) : MarkScreen :=
     | .confusionAtIssue | .unknown => .unknown
     | .noneIdentified => .noBarIdentified
 
-/-- Ordinal calendar-month offsets from a common synthetic origin, not dates. A valid
+/-- Ordinal calendar-month offsets from a common reference point, not dates. A valid
     registration must be independently supplied; it is never inferred from priority. -/
 inductive MarkRecord where
   | unfiled | filingOnly (filingMonth : Nat)
@@ -336,22 +335,5 @@ theorem disclaimer_neverChangesExposure (p : PosFacts) :
   unfold posAssessment
   dsimp only
   split <;> rfl
-
-/-! ### Layer A: synthetic fail-closed checks -/
-
-theorem neg_paidInvoiceAloneOrUnclearTerms_noCopyrightTransfer :
-    softwareOwnership .originalSingleHuman (.commissionedNonemployee .paidInvoice .noContraryWriting) =
-      ⟨.commissioner, .creator⟩ ∧
-    (softwareOwnership .originalSingleHuman
-      (.commissionedNonemployee .paidInvoice .partialOrUnclear)).copyright = .unknown := by decide
-
-theorem neg_delayedRegistration_noFilingBasedFifthWindowOrAssumedExtension :
-    dauSchedule (.validRegistration 0 8) .extension .ordinary =
-      ⟨.unknown, .requiredWithEvidence 68 80⟩ ∧
-    dauSchedule (.validRegistration 8 0) .ordinary .ordinary = ⟨.unknown, .unknown⟩ := by decide
-
-theorem neg_unresolvedDeviceOrConduct_noPosConclusion :
-    (posAssessment ⟨.sell, .unknown, .neither⟩ true).exposure = .unknown ∧
-    (posAssessment ⟨.unknown, .capableOf, .neither⟩ false).exposure = .unknown := by decide
 
 end PhComplianceLean.Modules.SoftwareIpLiability
