@@ -1,6 +1,7 @@
 import PhComplianceLean.Model
 import PhComplianceLean.Proofs
 import PhComplianceLean.Checks
+import PhComplianceLean.Modules.DigitalServicesVat
 import PhComplianceLean.Modules.PosAccreditation
 import PhComplianceLean.Modules.PrivilegeIsolation
 import PhComplianceLean.Modules.ElectronicInvoicing
