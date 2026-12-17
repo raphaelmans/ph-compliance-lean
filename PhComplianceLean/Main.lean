@@ -46,7 +46,7 @@ partial def evalStdinLoop (stdin : IO.FS.Stream) (idx : Nat) : IO UInt32 := do
     if code != 0 then return code
     evalStdinLoop stdin (idx + 1)
 
-def main (args : List String) : IO UInt32 := do
+def legacyMain (args : List String) : IO UInt32 := do
   match args with
   | "--eval" :: rest => evalTokens "cli_eval" rest
   | ["--eval-stdin"] =>

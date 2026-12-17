@@ -1,0 +1,5 @@
+{"schemaVersion":1,"provider":"paymongo","category":"saasSubscription","entity":"soleProp","hasDti":true,"hasBir2303":true,"hasOwnerId":true,"hasSeparateLegalEntity":false,"accountVerified":false,"isActivated":false}
+{"schemaVersion":1,"provider":"xenditPh","category":"physicalGoods","entity":"soleProp","hasDti":true,"hasBir2303":true,"hasOwnerId":true,"hasSeparateLegalEntity":false,"accountVerified":false,"isActivated":false}
+{"schemaVersion":1,"provider":"tiktokCreatorRewards","category":"saasSubscription","entity":"soleProp","hasDti":true,"hasBir2303":true,"hasOwnerId":true,"hasSeparateLegalEntity":false,"accountVerified":false,"isActivated":false}
+{"schemaVersion":1,"provider":"foodpandaPh","category":"cookedFood","entity":"soleProp","hasDti":true,"hasBir2303":true,"hasOwnerId":true,"hasSeparateLegalEntity":false,"accountVerified":true,"isActivated":false}
+{"schemaVersion":1,"provider":"grabFoodPh","category":"cookedFood","entity":"soleProp","hasDti":true,"hasBir2303":true,"hasOwnerId":true,"hasSeparateLegalEntity":false,"accountVerified":true,"isActivated":true}

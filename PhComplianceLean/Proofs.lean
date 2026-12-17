@@ -36,7 +36,7 @@ theorem above_3m_always_requires_vat (p : FounderProfile) (h : p.annualGrossSale
 theorem above_3m_checklist_includes_vat (p : FounderProfile) (h : p.annualGrossSalesPhp > 3000000) :
     StepId.birVatRegistration ∈ generateChecklist p := by
   have hvat : requiresVat p = true := above_3m_always_requires_vat p h
-  unfold generateChecklist
+  unfold generateChecklist checklistFor
   simp [hvat]
 
 /-- Theorem 5 (NPC Circular 2022-04 model): Threshold triggers always include NPC DPO registration. -/
@@ -44,12 +44,12 @@ theorem npc_threshold_triggers_dpo_reg (p : FounderProfile)
     (h : p.employees ≥ 250 ∨ p.spiRecords ≥ 1000 ∨ p.highRiskCoreProcessing = true) :
     StepId.npcDpoRegistration ∈ generateChecklist p := by
   have hnpc : requiresNpcDpoRegistration p = true := by
-    unfold requiresNpcDpoRegistration npcEmployeeThreshold npcSpiThreshold
+    unfold requiresNpcDpoRegistration npcSignal npcEmployeeThreshold npcSpiThreshold
     rcases h with h1 | h2 | h3
     · simp [h1]
     · simp [h2]
     · simp [h3]
-  unfold generateChecklist
+  unfold generateChecklist checklistFor
   simp [hnpc]
 
 private theorem checklist_valid_for_branches
@@ -69,7 +69,7 @@ private theorem checklist_valid_for_branches
 /-- Theorem 6 (Universal Non-Linear Prerequisite Soundness): Every generated checklist respects all prerequisites. -/
 theorem checklist_always_topologically_valid (p : FounderProfile) :
     checklistRespectsPrereqs (generateChecklist p) = true := by
-  unfold generateChecklist
+  unfold generateChecklist checklistFor
   exact checklist_valid_for_branches p.entity (p.locality == .resolved && p.premisesUse == .allowed)
     p.existingTin (requiresVat p) (requiresNpcDpoRegistration p)
 
@@ -92,7 +92,7 @@ private theorem no_obsolete_or_overdue_for_branches
 /-- Theorem 7 (EOPT Act R.A. 11976 §34): Legacy PHP 500 BIR Annual Registration Fee is never scheduled. -/
 theorem bir_arf_500_never_scheduled (p : FounderProfile) :
     StepId.legacyBirArf500 ∉ generateChecklist p := by
-  unfold generateChecklist
+  unfold generateChecklist checklistFor
   exact no_obsolete_or_overdue_for_branches p.entity (p.locality == .resolved && p.premisesUse == .allowed)
     p.existingTin (requiresVat p) (requiresNpcDpoRegistration p) .legacyBirArf500 (Or.inl rfl)
 
@@ -125,7 +125,7 @@ theorem unknown_relevant_fact_never_produces_green_clearance (p : FounderProfile
   · simp [h4]
   · simp [h5]
 
-/-- Theorem 11 (Issue #1 — Non-Linear BIR vs. LGU Timing per RMC 91-2024 Q3/Q8):
+/-- Theorem 11 (Issue #1 — Non-Linear BIR vs. LGU Timing per RMC 91-2024 Q3):
     BIR registration and existing-TIN record updates satisfy prerequisites directly after
     entity naming without waiting for any LGU Barangay or Mayor's Permit. -/
 theorem bir_timing_never_blocked_on_all_lgu_permits (e : EntityType) :
@@ -140,7 +140,7 @@ theorem suspended_badge_deadline_never_marked_overdue (p : FounderProfile) :
     StepId.onlineBadgeOverdueTask ∉ generateChecklist p := by
   constructor
   · decide
-  · unfold generateChecklist
+  · unfold generateChecklist checklistFor
     exact no_obsolete_or_overdue_for_branches p.entity (p.locality == .resolved && p.premisesUse == .allowed)
       p.existingTin (requiresVat p) (requiresNpcDpoRegistration p) .onlineBadgeOverdueTask (Or.inr rfl)
 
@@ -160,7 +160,7 @@ theorem micro_classification_strictly_below_3m (p : FounderProfile) :
 theorem existing_tin_routes_to_record_update_not_new_cor (p : FounderProfile)
     (h : p.existingTin = .existsStatusOnly) :
     StepId.birRecordUpdate ∈ generateChecklist p ∧ StepId.birCorPrimary ∉ generateChecklist p := by
-  unfold generateChecklist
+  unfold generateChecklist checklistFor
   rw [h]
   constructor
   · cases requiresVat p <;> simp

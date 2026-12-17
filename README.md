@@ -30,11 +30,11 @@ The source text controls. Guides are optional context; neither a guide nor a pro
 
 [Tax questions for digital businesses](./indexes/tax/README.md#digital-economy) · [What existing proofs can and cannot establish](./indexes/tax/README.md#digital-proof-reuse)
 
-**15 issue scopes, not exhaustive legal coverage.** The checked status column tracks the Lean task only. Issue #1 appears twice (core and privacy) and is the only CLI route. The 14 other modules are library imports, not new app integrations. Neither workflow verification (Tier 3) nor application parity (Tier 4) follows from a successful build.
+**15 issue scopes, not exhaustive legal coverage.** The checked status column tracks the Lean task only. Issue #1 appears twice (core and privacy). The [module CLI](ORACLES.md) covers that core and the existing #18 employer-readiness slice only; the other 13 domain modules are library-only. The separate nonstatutory policy library is not an additional legal index. Neither workflow verification (Tier 3) nor application parity (Tier 4) follows from a successful build.
 
 **How to reproduce:** select the applicable version of a primary text → record the pinpoint, layer and gaps → model bounded inputs → prove the invariant → test failures and unknowns → build and audit axioms → separately check CLI parity and obtain independent professional review. Missing texts, implementation details and unresolved interpretations stay open in the [source registry](./SOURCES.md).
 
-**Legend:** `L` = Law/Regulator · `E` = Local Example · `U` = Unresolved/Escalation Hook · **T2** = Lean 4 Proved (zero `sorry`, `#print axioms` clean) · **Oracle** = Wired to `--eval-stdin` CLI · **T1** = Independent PH Counsel/CPA Signed Off
+**Legend:** `L` = Law/Regulator · `E` = Local Example · `U` = Unresolved/Escalation Hook · **T2** = Lean 4 Proved (zero `sorry`, `#print axioms` clean) · **Oracle** = Wired to legacy `--eval-stdin` CLI (not module discovery) · **T1** = Independent PH Counsel/CPA Signed Off
 
 ### 1A · Entity, Tax, EOPT, EIS, Digital VAT & POS
 | Status | Module / Issue | Primary Authorities | Research | Layer | T2 Lean | Oracle | T1 Counsel/CPA |
@@ -140,7 +140,7 @@ This Philippine POC builds on lessons from production formal verification ([AWS 
 
 ## What the Lean kernel checks
 
-Import `PhComplianceLean.Model` for the 13 legal facts and legal checklist. `Architecture` checks its resolved imports during `lake build`. This package covers legal rules only: 114 theorem declarations plus two private proof helpers. Workflow, onboarding and publication checks are outside its scope and are not counted here.
+Import `PhComplianceLean.Model` for the 13 legal facts and legal checklist. `Architecture` checks its resolved imports during `lake build`. The statutory library does not import platform policies. A [separate policy library](PhPlatformPolicies/SOURCES.md) shares only the common vocabulary; the neutral CLI checks resolved imports across both libraries. See [the oracle contract](ORACLES.md) for the complete audit and test commands.
 
 ### Core only — issue #1
 
@@ -160,7 +160,7 @@ Checked universally by the Lean 4 v4.37.0 kernel with **zero `sorry`** and **sta
 
 ## Quick Start & Differential Oracle CLI
 
-The CLI accepts **13 space-separated fields**, not JSON input. Batch mode emits one JSON object per nonblank input line and stops on a malformed vector. Order: entity, sales, net income, assets, election, employees, sensitive record count, high risk, ambiguity, locality, premises, TIN status, commencement. See [the parser](./PhComplianceLean/Oracle.lean) for allowed values. The input and output concern the core model, not every imported module.
+Use `--manifest` for discovery and [the module contract](ORACLES.md) for JSON and NDJSON. The unchanged legacy `--eval` and `--eval-stdin` modes accept **13 space-separated fields**, not JSON input. Batch mode emits one JSON object per nonblank input line and stops on a malformed vector. Order: entity, sales, net income, assets, election, employees, sensitive record count, high risk, ambiguity, locality, premises, TIN status, commencement. See [the parser](./PhComplianceLean/Oracle.lean) for allowed values. The input and output concern the core model, not every imported module.
 
 Requires **Lean 4** (`elan` / `lake`, pinned in [`lean-toolchain`](./lean-toolchain) to `leanprover/lean4:v4.37.0`).
 

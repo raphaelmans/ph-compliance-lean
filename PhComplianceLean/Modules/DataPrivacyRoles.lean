@@ -301,7 +301,7 @@ theorem day1BaselineDpa_holdsEvenWhenNpcRegistrationNotTriggered
       day1BaselineDpaRequired p.employees p.spiRecords = true ∧
       .npcBaselineDpa ∈ generateChecklist p) := by
   have hMem : .npcBaselineDpa ∈ generateChecklist p := by
-    unfold generateChecklist
+    unfold generateChecklist checklistFor
     cases hReg : requiresNpcDpoRegistration p <;> simp
   exact ⟨rfl, hMem, fun _ => ⟨rfl, hMem⟩⟩
 

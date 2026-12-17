@@ -1,4 +1,4 @@
-import PhComplianceLean.Model
+import PhComplianceLean.Common
 
 /-!
 Bounded startup employer triggers. Tier 2: Formal Rule Proof (internal model consistency only).

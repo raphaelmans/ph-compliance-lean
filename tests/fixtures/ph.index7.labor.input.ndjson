@@ -1,0 +1,4 @@
+{"schemaVersion":1,"phEmployees":0,"usesRemoteWork":false,"hasIndependentContractors":false,"contractorControlDisputed":false,"foreignEmployerOfRecord":false,"unverifiedImplementingCirculars":false}
+{"schemaVersion":1,"phEmployees":1,"usesRemoteWork":true,"hasIndependentContractors":false,"contractorControlDisputed":false,"foreignEmployerOfRecord":false,"unverifiedImplementingCirculars":false}
+{"schemaVersion":1,"phEmployees":0,"usesRemoteWork":false,"hasIndependentContractors":false,"contractorControlDisputed":true,"foreignEmployerOfRecord":false,"unverifiedImplementingCirculars":true}
+{"schemaVersion":1,"phEmployees":2,"usesRemoteWork":false,"hasIndependentContractors":true,"contractorControlDisputed":false,"foreignEmployerOfRecord":true,"unverifiedImplementingCirculars":false}

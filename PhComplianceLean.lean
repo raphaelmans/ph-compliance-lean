@@ -1,3 +1,5 @@
+import PhComplianceLean.Main
+import PhComplianceLean.Registration
 import PhComplianceLean.Architecture
 import PhComplianceLean.Model
 import PhComplianceLean.Oracle

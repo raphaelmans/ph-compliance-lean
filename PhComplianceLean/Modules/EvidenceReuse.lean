@@ -135,7 +135,7 @@ def canReuseEvidence (ev : EvidenceRecord) (ctx : ReuseContext) : Bool :=
 def mayExportLocalExample (targetLocality : LocalityStatus) : Bool :=
   match targetLocality with
   | .resolved => true
-  | .unknown => false
+  | .unknown | .notApplicable => false
 
 /-- Layer-aware export gate ensuring `.localExample` (`E`) respects `mayExportLocalExample`
     and `.unresolved` (`U`) is never exported as resolved local guidance. -/

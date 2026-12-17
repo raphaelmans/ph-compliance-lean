@@ -13,11 +13,13 @@ namespace PhComplianceLean
 /-- Categorical status flags (Zero-SPI; never street addresses, TIN strings, or medical records). -/
 inductive LocalityStatus where
   | resolved
+  | notApplicable
   | unknown
   deriving DecidableEq, Repr
 
 inductive PremisesUseStatus where
   | allowed
+  | notApplicable
   | unknown
   deriving DecidableEq, Repr
 
@@ -179,10 +181,11 @@ def qualifiesCreateMsmeRcit (p : FounderProfile) : Bool :=
   p.netTaxableIncomePhp ≤ createMsmeIncomeCapPhp &&
   p.totalAssetsExclLandPhp ≤ createMsmeAssetsCapPhp
 
+def npcSignal (employees spiRecords : Nat) (highRisk : Bool) : Bool :=
+  employees ≥ npcEmployeeThreshold || spiRecords ≥ npcSpiThreshold || highRisk
+
 def requiresNpcDpoRegistration (p : FounderProfile) : Bool :=
-  p.employees ≥ npcEmployeeThreshold ||
-  p.spiRecords ≥ npcSpiThreshold ||
-  p.highRiskCoreProcessing
+  npcSignal p.employees p.spiRecords p.highRiskCoreProcessing
 
 /-- RMC 113-2026 / 2026-10-26 BIR statement: mandatory online registration-badge display
     and the October 31 deadline are suspended until further notice. -/
@@ -195,8 +198,8 @@ def emitsOverdueBadgeTask (status : RuleStatus) : Bool :=
 
 /-- True whenever any relevant factual prerequisite remains unresolved (`U`). -/
 def hasUnresolvedRelevantFact (p : FounderProfile) : Bool :=
-  p.locality == .unknown ||
-  p.premisesUse == .unknown ||
+  p.locality != .resolved ||
+  p.premisesUse != .allowed ||
   p.existingTin == .unknown ||
   p.commencement == .unknown ||
   p.hasMixedOrCrossBorderAmbiguity
@@ -233,50 +236,49 @@ def entityRegStep : EntityType → StepId
 /-- Generates coordinated non-linear preparation lanes:
     1. Naming lane (DTI / SEC)
     2. LGU premises lane (unresolved if locality/premises unknown — never exports local example)
-    3. BIR tax lane (NOT gated behind LGU permits per RMC 91-2024 Q3/Q8; existing TIN -> record update)
+    3. BIR tax lane (NOT gated behind LGU permits per RMC 91-2024 Q3; existing TIN -> record update)
     4. Privacy lane (Day-1 DPA baseline + NPC Circular 2022-04 threshold) -/
-def generateChecklist (p : FounderProfile) : List StepId :=
-  let naming : List StepId := [entityRegStep p.entity]
+def checklistFor (entity : EntityType) (locality : LocalityStatus) (premises : PremisesUseStatus)
+    (tin : TinStatus) (vat npc : Bool) : List StepId :=
+  let naming : List StepId := [entityRegStep entity]
   let lgu : List StepId :=
-    if p.locality == .resolved && p.premisesUse == .allowed then
+    if locality == .resolved && premises == .allowed then
       [.lguBarangay, .lguMayorsPermit]
     else
       [.lguLocalityUnresolved]
   let birBase : List StepId :=
-    match p.existingTin with
+    match tin with
     | .absent => [.birCorPrimary, .birAtpInvoicing]
     | .existsStatusOnly => [.birRecordUpdate, .birAtpInvoicing]
     | .unknown => [.birTinStatusUnresolved]
-  let birWithVat := if requiresVat p then birBase ++ [.birVatRegistration] else birBase
+  let birWithVat := if vat then birBase ++ [.birVatRegistration] else birBase
   let privacy : List StepId :=
-    if requiresNpcDpoRegistration p then [.npcBaselineDpa, .npcDpoRegistration] else [.npcBaselineDpa]
+    if npc then [.npcBaselineDpa, .npcDpoRegistration] else [.npcBaselineDpa]
   naming ++ lgu ++ birWithVat ++ privacy
 
-/-- Presence of a track (including unresolved status) is not completed registration. -/
-def hasBirTrack (seen : List StepId) : Bool :=
-  seen.contains .birCorPrimary || seen.contains .birRecordUpdate || seen.contains .birTinStatusUnresolved
+def generateChecklist (p : FounderProfile) : List StepId :=
+  checklistFor p.entity p.locality p.premisesUse p.existingTin (requiresVat p)
+    (requiresNpcDpoRegistration p)
 
-/-- Non-linear prerequisite predicate: BIR registration/update depends on entity naming,
-    NEVER on completed LGU permits (RMC 91-2024 Q3/Q8). Abolished and suspended-overdue steps
-    are always rejected. -/
+/-- A single OR group, not a conjunction. These are model dependencies for preparation,
+    not a claim that legislation prescribes checklist order. The unresolved track counts
+    as a review topic only, never as evidence of registration. -/
+def StepId.prerequisiteAlternatives : StepId → List StepId
+  | .lguBarangay | .birCorPrimary | .birRecordUpdate | .birTinStatusUnresolved =>
+    [.dtiBn, .secOpc, .secCorp]
+  | .lguMayorsPermit => [.lguBarangay]
+  | .birAtpInvoicing => [.birCorPrimary, .birRecordUpdate]
+  | .birVatRegistration => [.birCorPrimary, .birRecordUpdate, .birTinStatusUnresolved]
+  | .npcDpoRegistration => [.npcBaselineDpa]
+  | _ => []
+
+def hasBirTrack (seen : List StepId) : Bool :=
+  StepId.birVatRegistration.prerequisiteAlternatives.any seen.contains
+
 def prereqsSatisfied (seen : List StepId) (step : StepId) : Bool :=
-  let hasEntity := seen.contains .dtiBn || seen.contains .secOpc || seen.contains .secCorp
   match step with
-  | .dtiBn => true
-  | .secOpc => true
-  | .secCorp => true
-  | .lguLocalityUnresolved => true
-  | .lguBarangay => hasEntity
-  | .lguMayorsPermit => seen.contains .lguBarangay
-  | .birCorPrimary => hasEntity
-  | .birRecordUpdate => hasEntity
-  | .birTinStatusUnresolved => hasEntity
-  | .birAtpInvoicing => seen.contains .birCorPrimary || seen.contains .birRecordUpdate
-  | .birVatRegistration => hasBirTrack seen
-  | .npcBaselineDpa => true
-  | .npcDpoRegistration => seen.contains .npcBaselineDpa
-  | .legacyBirArf500 => false
-  | .onlineBadgeOverdueTask => false
+  | .legacyBirArf500 | .onlineBadgeOverdueTask => false
+  | _ => step.prerequisiteAlternatives.isEmpty || step.prerequisiteAlternatives.any seen.contains
 
 def checklistRespectsPrereqsAux (seen : List StepId) : List StepId → Bool
   | [] => true
