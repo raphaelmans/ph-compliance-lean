@@ -6,6 +6,7 @@ import PhComplianceLean.Oracle
 import PhComplianceLean.Proofs
 import PhComplianceLean.Checks
 import PhComplianceLean.Modules.StartupEmployerTriggers
+import PhComplianceLean.Modules.SenaConciliation
 import PhComplianceLean.Modules.SoftwareIpLiability
 import PhComplianceLean.Modules.BspPaymentBoundaries
 import PhComplianceLean.Modules.ClickwrapAssent
@@ -29,7 +30,8 @@ run_cmd do
   let boundaries : List (Name × List Name) := [
     (`PhComplianceLean.Common, []),
     (`PhComplianceLean.Model, [`PhComplianceLean.Common]),
-    (`PhComplianceLean.Modules.StartupEmployerTriggers, [`PhComplianceLean.Common])]
+    (`PhComplianceLean.Modules.StartupEmployerTriggers, [`PhComplianceLean.Common]),
+    (`PhComplianceLean.Modules.SenaConciliation, [`PhComplianceLean.Common])]
   for (name, allowed) in boundaries do
     let some i := header.moduleNames.idxOf? name | throwError "Missing boundary {name}"
     for dep in header.moduleData[i]!.imports do
@@ -44,6 +46,7 @@ run_cmd do
         throwError "Unaccounted statutory module: {mod}"
   let statRoot : Name := `PhComplianceLean
   let policyRoot : Name := `PhPlatformPolicies
+  let useCasesRoot : Name := `UseCases
   for i in [:header.moduleNames.size] do
     let name := header.moduleNames[i]!
     unless statRoot.isPrefixOf name do continue
@@ -51,6 +54,8 @@ run_cmd do
       let target := dep.module
       if policyRoot.isPrefixOf target then
         throwError "Forbidden provider dependency: {name} imports {target}"
+      if useCasesRoot.isPrefixOf target then
+        throwError "Forbidden use-case dependency: {name} imports {target}"
       unless target == `Init ||
           (name == `PhComplianceLean.Architecture && target == `Lean.Elab.Command) ||
           statRoot.isPrefixOf target do
@@ -59,5 +64,7 @@ run_cmd do
     let target := dep.module
     if policyRoot.isPrefixOf target then
       throwError "Forbidden provider dependency: PhComplianceLean.Architecture imports {target}"
+    if useCasesRoot.isPrefixOf target then
+      throwError "Forbidden use-case dependency: PhComplianceLean.Architecture imports {target}"
     unless target == `Init || target == `Lean.Elab.Command || statRoot.isPrefixOf target do
       throwError "Forbidden dependency: PhComplianceLean.Architecture imports {target}"

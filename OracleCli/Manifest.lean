@@ -5,6 +5,8 @@ import Lean.Data.Json
 namespace OracleCli
 open Lean PhComplianceLean PhPlatformPolicies.ProviderPolicies
 open PhComplianceLean.Modules.StartupEmployerTriggers
+open PhComplianceLean.Modules.SenaConciliation
+open UseCases
 
 def platforms : List ProviderKind := [.paymongo, .xenditPh, .paddleMor, .appleDeveloper,
   .tiktokShop, .tiktokCreatorRewards, .grabFoodPh, .foodpandaPh]
@@ -39,6 +41,10 @@ def policy : Entry := ⟨"platform.policies.v1", none, "PhPlatformPolicies.Provi
 def library (id name : String) (ids : List String) : Entry :=
   ⟨"ph.index1." ++ id, some 1, "PhComplianceLean.Modules." ++ name, none, ids⟩
 
+def senaLibrary : Entry := ⟨"ph.index7.senaConciliation", some 7,
+  "PhComplianceLean.Modules.SenaConciliation", none,
+  (allSenaRules.map (·.sourceAnchor.citationId)).eraseDups.mergeSort⟩
+
 def entries : List Entry := [core,
   library "aiGovernancePrivacy" "AiGovernancePrivacy"
     ["CIT-AI-VERTICAL-SECTOR-U", "CIT-NPC-2022-04", "CIT-NPC-2024-04", "CIT-RA-10173"],
@@ -69,7 +75,33 @@ def entries : List Entry := [core,
     ["CIT-IPOPHL-MC-2023-001", "CIT-RA-10372-8-9", "CIT-RA-386-6-1306-2034", "CIT-RA-8293-DAU",
      "CIT-RA-8293-MARKS", "CIT-RA-8293-SOFTWARE", "CIT-RA-8491-FLAG", "CIT-SOFTWARE-IP-REVIEW-U",
      "CIT-TRAIN-79-264B"],
-  labor, policy]
+  labor, senaLibrary, policy]
+
+structure ScenarioEntry where
+  scenarioId : String
+  indexRef : Nat
+  leanModule : String
+  schemaVersion : Nat
+  syntheticReviewOnly : Bool
+  citationIds : List String
+
+def businessRegistrationScenario : ScenarioEntry :=
+  ⟨BusinessRegistration.scenarioId, 1, BusinessRegistration.leanModule,
+   BusinessRegistration.schemaVersion, false, BusinessRegistration.scenarioCitationIds⟩
+
+def dismissalSenaScenario : ScenarioEntry :=
+  ⟨DismissalSenaPrep.scenarioId, 7, DismissalSenaPrep.leanModule,
+   DismissalSenaPrep.schemaVersion, true, DismissalSenaPrep.scenarioCitationIds⟩
+
+def scenarioEntries : List ScenarioEntry :=
+  [businessRegistrationScenario, dismissalSenaScenario]
+
+def ScenarioEntry.fields (s : ScenarioEntry) : List (String × Json) :=
+  [("scenarioId", toJson s.scenarioId), ("indexRef", toJson s.indexRef),
+   ("kind", toJson "statutory_scenario"), ("leanModule", toJson s.leanModule),
+   ("schemaVersion", toJson s.schemaVersion), ("oracleSupported", toJson true),
+   ("syntheticReviewOnly", toJson s.syntheticReviewOnly), ("citationIds", toJson s.citationIds),
+   ("reviewStatus", toJson "unreviewed"), ("evidenceTier", toJson "Tier 2")]
 
 def Entry.fields (e : Entry) : List (String × Json) :=
   [("moduleId", toJson e.moduleId), ("indexRef", toJson e.indexRef),
@@ -89,10 +121,13 @@ def contractRevision : String := "public-oracles-v1.2"
 
 def manifest : Json := Json.mkObj [("manifestVersion", toJson 1),
   ("contractRevision", toJson contractRevision),
+  ("scenarioContractRevision", toJson scenarioContractRevision),
+  ("rulesRevision", toJson rulesRevision),
   ("modules", toJson (entries.map fun e => Json.mkObj (e.fields ++
     if e.moduleId == policy.moduleId then
       [("platforms", toJson (platforms.map platformMetadata)),
        ("categories", toJson (categories.map ProviderCategory.code))]
-    else [])))]
+    else []))),
+  ("scenarios", toJson (scenarioEntries.map fun s => Json.mkObj s.fields))]
 
 end OracleCli

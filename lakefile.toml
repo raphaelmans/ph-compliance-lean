@@ -1,12 +1,15 @@
 name = "ph_compliance_lean"
 version = "0.1.0"
-defaultTargets = ["PhComplianceLean", "PhPlatformPolicies", "ph_compliance_lean"]
+defaultTargets = ["PhComplianceLean", "PhPlatformPolicies", "UseCases", "ph_compliance_lean"]
 
 [[lean_lib]]
 name = "PhComplianceLean"
 
 [[lean_lib]]
 name = "PhPlatformPolicies"
+
+[[lean_lib]]
+name = "UseCases"
 
 [[lean_lib]]
 name = "OracleCli"

@@ -16,13 +16,13 @@ check_boundary() (
   local name=$1 module=$2 dependency=$3 expected=$4
   local work="$TMPDIR/$name/work" olean="$TMPDIR/$name/olean"
   mkdir -p "$work" "$olean/OracleCli"
-  cp -R PhComplianceLean PhPlatformPolicies OracleCli Main.lean \
-    PhComplianceLean.lean PhPlatformPolicies.lean lean-toolchain "$work/"
+  cp -R PhComplianceLean PhPlatformPolicies UseCases OracleCli Main.lean \
+    PhComplianceLean.lean PhPlatformPolicies.lean UseCases.lean lean-toolchain "$work/"
 
   # Lean can resolve an entire namespace from the first matching directory.
   # Give each case private copies of its siblings and any companion artifacts.
-  cp -R "$built/PhComplianceLean" "$built/PhPlatformPolicies" "$olean/"
-  cp "$built/PhComplianceLean.olean" "$built/PhPlatformPolicies.olean" "$olean/"
+  cp -R "$built/PhComplianceLean" "$built/PhPlatformPolicies" "$built/UseCases" "$olean/"
+  cp "$built/PhComplianceLean.olean" "$built/PhPlatformPolicies.olean" "$built/UseCases.olean" "$olean/"
   export LEAN_PATH="$olean:$base_path"
   cd "$work"
 
@@ -31,7 +31,7 @@ check_boundary() (
   if [[ $name == standalone ]]; then checker=PhComplianceLean/Architecture; fi
   compile_module "$checker"
   local file=${module//.//}
-  if [[ $name == employer ]]; then
+  if [[ $name == employer || $name == sena ]]; then
     { printf 'import %s\n' "$dependency"; cat "$file.lean"; } > modified.lean
     mv modified.lean "$file.lean"
     compile_module "$file"
@@ -65,3 +65,9 @@ check_boundary employer PhComplianceLean.Modules.StartupEmployerTriggers PhCompl
   'Forbidden employer dependency: PhComplianceLean.Model'
 check_boundary standalone PhComplianceLean.Modules.BadProbe PhPlatformPolicies.ProviderPolicies \
   'Forbidden provider dependency: PhComplianceLean.Modules.BadProbe imports PhPlatformPolicies.ProviderPolicies'
+check_boundary sena PhComplianceLean.Modules.SenaConciliation PhComplianceLean.Model \
+  'Forbidden sena dependency: PhComplianceLean.Model'
+check_boundary kernel_usecase PhComplianceLean.Modules.BadProbe UseCases.Contract \
+  'Forbidden dependency: PhComplianceLean.Modules.BadProbe imports UseCases.Contract'
+check_boundary usecase_policy UseCases.BadProbe PhPlatformPolicies.ProviderPolicies \
+  'Forbidden use-case dependency: UseCases.BadProbe imports PhPlatformPolicies.ProviderPolicies'

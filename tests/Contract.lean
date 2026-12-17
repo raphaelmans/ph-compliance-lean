@@ -89,6 +89,11 @@ def checkRegistry : IO Unit := do
           throw <| IO.userError s!"policy registry mismatch: {id}"
       else unless kind == "statutory" && statutory.contains marker do
         throw <| IO.userError s!"statutory registry mismatch: {id}"
+  for s in scenarioEntries do
+    for id in s.citationIds do
+      let marker := "`" ++ id ++ "`"
+      unless statutory.contains marker do
+        throw <| IO.userError s!"scenario statutory registry mismatch: {id}"
 
 def checkFindings (j : Json) (id : String) (n : Nat) : IO Unit := do
   let findings : Array Json ← field j "findings"
@@ -144,12 +149,116 @@ def checkStrict (id first tag : String) : IO Unit := do
     rejectBoth (first.replace "\"notApplicable\"" "\"invalid\"")
     rejectBoth (first.replace "\"premisesUse\":\"unknown\"" "\"premisesUse\":\"invalid\"")
 
+def checkScenarioResult (j : Json) (s : ScenarioEntry) (n : Nat) : IO Unit := do
+  unless (← field j "contractRevision") == UseCases.scenarioContractRevision &&
+      (← field j "rulesRevision") == UseCases.rulesRevision &&
+      (← field j "scenarioId") == s.scenarioId &&
+      (← field j "schemaVersion") == s.schemaVersion &&
+      (← field j "kind") == "statutory_scenario" &&
+      (← field j "evidenceTier") == "Tier 2" &&
+      (← field j "reviewStatus") == "unreviewed" &&
+      (← field j "syntheticReviewOnly") == s.syntheticReviewOnly do
+    throw <| IO.userError s!"scenario envelope mismatch: {s.scenarioId} #{n}"
+  let guards : Json ← field j "guards"
+  for g in ["canEmitGreenClearance", "isAutoApproved", "legalDetermination",
+      "meritsDecided", "forumSelected", "deadlineComputed", "realFilingAuthorized"] do
+    unless (← field guards g) == false do
+      throw <| IO.userError s!"scenario guard not false: {g}"
+  let steps : Array Json ← field j "steps"
+  let stepIds : Array String ← steps.mapM (fun st => field st "id")
+  unless stepIds.toList.eraseDups.length == stepIds.size && !stepIds.isEmpty do
+    throw <| IO.userError s!"scenario step ids invalid: {s.scenarioId}"
+  let nextIds : Array String ← field j "nextStepIds"
+  unless nextIds.all stepIds.contains do
+    throw <| IO.userError s!"scenario nextStepIds out of graph: {s.scenarioId}"
+  let validStatuses := ["ready", "blocked", "needs_review", "completed", "unknown", "not_applicable"]
+  let validKinds := ["baseline_review", "conditional_review", "optional_preparation", "unresolved_check"]
+  for st in steps do
+    let sid : String ← field st "id"
+    let status : String ← field st "status"
+    let rkind : String ← field st "requirementKind"
+    let prereqs : Array String ← field st "prerequisiteIds"
+    let primary : String ← field st "citationId"
+    let cits : Array String ← field st "citationIds"
+    unless validStatuses.contains status && validKinds.contains rkind &&
+        cits.contains primary && prereqs.all (fun p => p != sid && stepIds.contains p) do
+      throw <| IO.userError s!"scenario step invalid: {s.scenarioId}:{sid}"
+  let mfs : Array Json ← field j "missingFacts"
+  for mf in mfs do
+    let blk : Array String ← field mf "blockingStepIds"
+    let aff : Array String ← field mf "affectedStepIds"
+    let cits : Array String ← field mf "citationIds"
+    unless !cits.isEmpty && blk.all stepIds.contains && aff.all stepIds.contains do
+      throw <| IO.userError s!"scenario missingFact invalid: {s.scenarioId}"
+  if s.scenarioId == dismissalSenaScenario.scenarioId then
+    let findStep := fun (sid : String) =>
+      steps.find? (fun st => (st.getObjVal? "id").toOption == some (.str sid))
+    -- Optional evidence must never be mandatory
+    let some opt := findStep "sena_organize_optional_evidence"
+      | throw <| IO.userError "missing optional evidence step"
+    unless (← field opt "requirementKind") == "optional_preparation" do
+      throw <| IO.userError "optional evidence marked mandatory"
+    -- Fixture 2 (submittedAwaitingValidation), 3 (conferenceScheduled), 4 (referralIssued): no duplicate RFA
+    if [2, 3, 4].contains n then
+      let some rfa := findStep "sena_prepare_or_submit_rfa"
+        | throw <| IO.userError "missing rfa step"
+      unless !nextIds.contains "sena_prepare_or_submit_rfa" &&
+          (← field rfa "status") == "completed" do
+        throw <| IO.userError s!"duplicate RFA recommendation at fixture {n}"
+    -- Fixture 3 (conferenceScheduled + referralRequested=true): request is NOT issued referral
+    if n == 3 then
+      let mfIds : Array String ← mfs.mapM (fun mf => field mf "factId")
+      unless !nextIds.contains "sena_verify_issued_referral" &&
+          mfIds.contains "issuedReferralDocument" do
+        throw <| IO.userError "referral request treated as issued referral"
+    -- Fixture 5 (notSubmitted + disputedOrUncertain): no blanket denial of assistance
+    if n == 5 then
+      let mfIds : Array String ← mfs.mapM (fun mf => field mf "factId")
+      unless !nextIds.isEmpty && nextIds.contains "sena_prepare_or_submit_rfa" &&
+          mfIds.contains "classification" do
+        throw <| IO.userError "uncertain classification denied assistance"
+
+def checkScenarios : IO Unit := do
+  unless (manifest.getObjVal? "scenarioContractRevision").toOption ==
+      some (.str UseCases.scenarioContractRevision) &&
+      (manifest.getObjVal? "rulesRevision").toOption == some (.str UseCases.rulesRevision) &&
+      scenarioEntries.length == 2 do
+    throw <| IO.userError "scenario manifest metadata mismatch"
+  for s in scenarioEntries do
+    let id := s.scenarioId
+    let args := #["--eval-scenario", id]
+    let batch := #["--eval-scenario-stdin", id]
+    let input ← IO.FS.readFile s!"tests/fixtures/{id}.input.ndjson"
+    let expected ← IO.FS.readFile s!"tests/fixtures/{id}.expected.ndjson"
+    for _ in [:2] do expectOk batch input expected
+    expectOk batch "" ""
+    let lines := input.trimAscii.toString.splitOn "\n"
+    let results := expected.trimAscii.toString.splitOn "\n"
+    unless lines.length == results.length && lines.length ≥ 3 do
+      throw <| IO.userError s!"scenario fixture size: {id}"
+    for raw in lines, response in results, n in [1:results.length + 1] do
+      expectOk (args.push raw) "" (response ++ "\n")
+      let .ok j := Json.parse response | throw <| IO.userError "invalid scenario fixture"
+      checkScenarioResult j s n
+    let first := lines.headD ""
+    let tag := "\"schemaVersion\":" ++ toString s.schemaVersion
+    for bad in ["", "{}", "null", "[]", first ++ "x",
+        first.replace tag "\"schemaVersion\":99", first.replace tag "\"schemaVersion\":01",
+        first.replace tag "\"schemaVersion\":-1", first.replace tag (tag ++ ",\"extra\":true"),
+        first.replace tag (tag ++ "," ++ tag.replace "schemaVersion" "\\u0073chemaVersion")] do
+      expectBad (args.push bad)
+      expectBad batch (bad ++ "\n")
+    expectBad (args.push first |>.push "unexpected")
+    expectBad batch (first ++ "\n\n" ++ first ++ "\n") (results.headD "" ++ "\n")
+  expectBad #["--eval-scenario", "unlisted", "{}"]
+  expectBad #["--eval-scenario-stdin", "unlisted"]
+
 def main : IO Unit := do
   checkLegacy
   checkRegistry
   unless !contractRevision.isEmpty && (manifest.getObjVal? "contractRevision").toOption == some (.str contractRevision) do
     throw <| IO.userError "manifest revision mismatch"
-  unless entries.length == 16 && (entries.map Entry.moduleId).eraseDups.length == 16 &&
+  unless entries.length == 17 && (entries.map Entry.moduleId).eraseDups.length == 17 &&
       (entries.filter (·.schemaVersion.isSome)).length == 3 do throw <| IO.userError "manifest inventory"
   for _ in [:2] do expectOk #["--manifest"] "" (manifest.compress ++ "\n")
   for e in entries do
@@ -200,4 +309,5 @@ def main : IO Unit := do
     let value := j.getObjVal? "native" >>= (·.getObjVal? "outcome") >>= Json.getStr?
     unless value.toOption == some expected do throw <| IO.userError s!"policy outcome: {provider}"
   expectBad #["--eval-module-stdin", "unlisted"]
-  IO.println "Contract replay, strict input and fail-stop checks passed."
+  checkScenarios
+  IO.println "Contract replay, strict input, scenario and fail-stop checks passed."

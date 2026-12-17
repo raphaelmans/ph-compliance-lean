@@ -4,6 +4,7 @@ import OracleCli.Input
 namespace OracleCli
 open Lean PhComplianceLean PhPlatformPolicies.ProviderPolicies
 open PhComplianceLean.Modules.StartupEmployerTriggers
+open UseCases
 
 inductive FindingStatus where
   | required | reviewRequired | unknown | notTriggered
@@ -149,5 +150,73 @@ def evaluate (id raw : String) : Decode Json := do
     return laborResult j w c
   if id == policy.moduleId then return policyResult j (← decodePolicy j)
   throw "unsupported module"
+
+def scenarioStepJson (s : ScenarioStep) : Json :=
+  json% {
+    id: $(s.id),
+    groupId: $(s.groupId),
+    status: $(s.status.code),
+    requirementKind: $(s.requirementKind.code),
+    prerequisiteIds: $(s.prerequisiteIds),
+    prerequisiteGroups: $(s.prerequisiteGroups),
+    missingFactIds: $(s.missingFactIds),
+    layer: $(s.layer.code),
+    citationId: $(s.citationId),
+    citationIds: $(s.citationIds),
+    ruleStatus: $(s.ruleStatus.code),
+    effectiveDate: $(s.effectiveDate)
+  }
+
+def missingFactJson (mf : MissingFact) : Json :=
+  json% {
+    factId: $(mf.factId),
+    layer: $(mf.layer.code),
+    blockingStepIds: $(mf.blockingStepIds),
+    affectedStepIds: $(mf.affectedStepIds),
+    citationIds: $(mf.citationIds)
+  }
+
+def guardsJson (g : ScenarioGuards) : Json :=
+  json% {
+    canEmitGreenClearance: $(g.canEmitGreenClearance),
+    isAutoApproved: $(g.isAutoApproved),
+    legalDetermination: $(g.legalDetermination),
+    meritsDecided: $(g.meritsDecided),
+    forumSelected: $(g.forumSelected),
+    deadlineComputed: $(g.deadlineComputed),
+    realFilingAuthorized: $(g.realFilingAuthorized)
+  }
+
+def scenarioResultJson (input : Json) (r : ScenarioResult) : Json :=
+  let stage := json% {
+    id: $(r.currentStage.id),
+    layer: $(r.currentStage.layer.code),
+    citationIds: $(r.currentStage.citationIds)
+  }
+  Json.mkObj [
+    ("contractRevision", toJson scenarioContractRevision),
+    ("rulesRevision", toJson rulesRevision),
+    ("scenarioId", toJson r.scenarioId),
+    ("schemaVersion", toJson r.schemaVersion),
+    ("kind", toJson "statutory_scenario"),
+    ("leanModule", toJson r.leanModule),
+    ("evidenceTier", toJson "Tier 2"),
+    ("reviewStatus", toJson "unreviewed"),
+    ("syntheticReviewOnly", toJson r.syntheticReviewOnly),
+    ("currentStage", stage),
+    ("nextStepIds", toJson r.nextStepIds),
+    ("steps", toJson (r.steps.map scenarioStepJson)),
+    ("missingFacts", toJson (r.missingFacts.map missingFactJson)),
+    ("guards", guardsJson r.guards),
+    ("input", input)
+  ]
+
+def evaluateScenario (id raw : String) : Decode Json := do
+  let j ← Input.parse raw
+  if id == businessRegistrationScenario.scenarioId then
+    return scenarioResultJson j (BusinessRegistration.evaluate (← decodeBusinessRegistrationScenario j))
+  if id == dismissalSenaScenario.scenarioId then
+    return scenarioResultJson j (DismissalSenaPrep.evaluate (← decodeDismissalSenaScenario j))
+  throw "unsupported scenario"
 
 end OracleCli

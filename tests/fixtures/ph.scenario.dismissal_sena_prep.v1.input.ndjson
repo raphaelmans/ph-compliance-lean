@@ -1,0 +1,6 @@
+{"schemaVersion":1,"stage":"notSubmitted","referralRequested":false,"classification":"reportedEmployee","hasDismissalConcern":true,"hasPayOrFinalPayConcern":true,"hasExclusionOrCbaFlag":false,"hasOptionalEvidenceNotes":false}
+{"schemaVersion":1,"stage":"submittedAwaitingValidation","referralRequested":false,"classification":"reportedEmployee","hasDismissalConcern":true,"hasPayOrFinalPayConcern":false,"hasExclusionOrCbaFlag":false,"hasOptionalEvidenceNotes":true}
+{"schemaVersion":1,"stage":"conferenceScheduled","referralRequested":true,"classification":"reportedEmployee","hasDismissalConcern":true,"hasPayOrFinalPayConcern":true,"hasExclusionOrCbaFlag":false,"hasOptionalEvidenceNotes":true}
+{"schemaVersion":1,"stage":"referralIssued","referralRequested":true,"classification":"reportedEmployee","hasDismissalConcern":true,"hasPayOrFinalPayConcern":true,"hasExclusionOrCbaFlag":false,"hasOptionalEvidenceNotes":true}
+{"schemaVersion":1,"stage":"notSubmitted","referralRequested":false,"classification":"disputedOrUncertain","hasDismissalConcern":true,"hasPayOrFinalPayConcern":false,"hasExclusionOrCbaFlag":false,"hasOptionalEvidenceNotes":false}
+{"schemaVersion":1,"stage":"unknown","referralRequested":true,"classification":"unknown","hasDismissalConcern":false,"hasPayOrFinalPayConcern":false,"hasExclusionOrCbaFlag":true,"hasOptionalEvidenceNotes":false}

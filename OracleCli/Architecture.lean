@@ -1,12 +1,15 @@
 import PhComplianceLean
 import PhPlatformPolicies
+import UseCases
 
-/-! Compile-time checks on resolved import edges, including the legacy entry point.
-    No neutral helper may bridge the two libraries. The existing Model firewall is stricter. -/
+/-! Compile-time checks on resolved import edges across statutory kernel, isolated policy
+    library, and composed UseCases (`OracleCli → UseCases → PhComplianceLean`).
+    No neutral helper may bridge statutory and policy libraries, and the kernel never
+    depends on UseCases or OracleCli. -/
 open Lean in
 run_cmd do
   let header := (← getEnv).header
-  for root in [`PhComplianceLean, `PhPlatformPolicies] do
+  for root in [`PhComplianceLean, `PhPlatformPolicies, `UseCases] do
     let some dir := (← IO.FS.realPath (← getFileName)).parent.bind (·.parent) | throwError "Missing source directory"
     let dir := dir / root.toString
     for file in ← dir.walkDir do
@@ -24,5 +27,11 @@ run_cmd do
         if name == `PhComplianceLean.Architecture && target == `Lean.Elab.Command then continue
         if name == `PhComplianceLean.Modules.StartupEmployerTriggers && target != `PhComplianceLean.Common then
           throwError "Forbidden employer dependency: {target}"
-        unless root.isPrefixOf target || target == `PhComplianceLean.Common do
-          throwError "Forbidden dependency: {name} imports {target}"
+        if name == `PhComplianceLean.Modules.SenaConciliation && target != `PhComplianceLean.Common then
+          throwError "Forbidden sena dependency: {target}"
+        if root == `UseCases then
+          unless (`UseCases).isPrefixOf target || (`PhComplianceLean).isPrefixOf target do
+            throwError "Forbidden use-case dependency: {name} imports {target}"
+        else
+          unless root.isPrefixOf target || target == `PhComplianceLean.Common do
+            throwError "Forbidden dependency: {name} imports {target}"

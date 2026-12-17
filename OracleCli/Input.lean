@@ -4,6 +4,7 @@ import OracleCli.Manifest
 namespace OracleCli
 open Lean PhComplianceLean PhPlatformPolicies.ProviderPolicies
 open PhComplianceLean.Modules.StartupEmployerTriggers
+open PhComplianceLean.Modules.SenaConciliation
 
 namespace Input
 open Std.Internal.Parsec Std.Internal.Parsec.String
@@ -78,8 +79,7 @@ def enumField {α : Type} (j : Json) (key : String) (read : String → Option α
   let some a := read (← (← j.getObjVal? key).getStr?) | throw "invalid enum"
   return a
 
-def decodeCore (j : Json) : Decode Registration.Facts := do
-  check j core 13
+def decodeRegistrationFacts (j : Json) : Decode Registration.Facts := do
   let sales ← j.getObjVal? "annualGrossSalesPhp"
   let annualGrossSalesPhp ← match sales with
     | .str "unknown" => pure Registration.Sales.unknown
@@ -100,6 +100,10 @@ def decodeCore (j : Json) : Decode Registration.Facts := do
       if s == "notApplicable" then some .notApplicable else Oracle.parsePremises s
     existingTin := ← enumField j "existingTin" Oracle.parseTin
     commencement := ← enumField j "commencement" Oracle.parseCommencement }
+
+def decodeCore (j : Json) : Decode Registration.Facts := do
+  check j core 13
+  decodeRegistrationFacts j
 
 def decodeLabor (j : Json) : Decode (WorkforceProfile × EmployerContext) := do
   check j labor 6
@@ -122,5 +126,39 @@ def decodePolicy (j : Json) : Decode ProviderEvalInput := do
     hasSeparateLegalEntity := ← boolField j "hasSeparateLegalEntity"
     accountVerified := ← boolField j "accountVerified"
     isActivated := ← boolField j "isActivated" }
+
+def checkScenario (j : Json) (s : ScenarioEntry) (factCount : Nat) : Decode Unit := do
+  unless (← j.getObj?).size == factCount + 1 do throw "invalid schema"
+  unless (← (← j.getObjVal? "schemaVersion").getNat?) == s.schemaVersion do
+    throw "unsupported version"
+
+def parseSenaStage : String → Option SenaStage
+  | "notSubmitted" => some .notSubmitted
+  | "submittedAwaitingValidation" => some .submittedAwaitingValidation
+  | "conferenceScheduled" => some .conferenceScheduled
+  | "referralIssued" => some .referralIssued
+  | "unknown" => some .unknown
+  | _ => none
+
+def parseWorkerClassification : String → Option WorkerClassificationInput
+  | "reportedEmployee" => some .reportedEmployee
+  | "disputedOrUncertain" => some .disputedOrUncertain
+  | "unknown" => some .unknown
+  | _ => none
+
+def decodeBusinessRegistrationScenario (j : Json) : Decode Registration.Facts := do
+  checkScenario j businessRegistrationScenario 13
+  decodeRegistrationFacts j
+
+def decodeDismissalSenaScenario (j : Json) : Decode SenaFacts := do
+  checkScenario j dismissalSenaScenario 7
+  return {
+    stage := ← enumField j "stage" parseSenaStage
+    referralRequested := ← boolField j "referralRequested"
+    classification := ← enumField j "classification" parseWorkerClassification
+    hasDismissalConcern := ← boolField j "hasDismissalConcern"
+    hasPayOrFinalPayConcern := ← boolField j "hasPayOrFinalPayConcern"
+    hasExclusionOrCbaFlag := ← boolField j "hasExclusionOrCbaFlag"
+    hasOptionalEvidenceNotes := ← boolField j "hasOptionalEvidenceNotes" }
 
 end OracleCli

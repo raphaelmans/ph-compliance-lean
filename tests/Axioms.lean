@@ -9,7 +9,7 @@ run_cmd do
   let mut checked : Nat := 0
   for i in [:h.moduleNames.size] do
     let mod := h.moduleNames[i]!
-    unless [`PhComplianceLean, `PhPlatformPolicies, `OracleCli, `Main].any (·.isPrefixOf mod) do continue
+    unless [`PhComplianceLean, `PhPlatformPolicies, `UseCases, `OracleCli, `Main].any (·.isPrefixOf mod) do continue
     for ci in h.moduleData[i]!.constants do
       if let .axiomInfo _ := ci then throwError "Local axiom: {ci.name}"
       unless ci.isTheorem do continue
