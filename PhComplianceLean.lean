@@ -1,6 +1,5 @@
 import PhComplianceLean.Main
 import PhComplianceLean.Registration
-import PhComplianceLean.Architecture
 import PhComplianceLean.Model
 import PhComplianceLean.Oracle
 import PhComplianceLean.Proofs
@@ -19,6 +18,7 @@ import PhComplianceLean.Modules.DigitalServicesVat
 import PhComplianceLean.Modules.PosAccreditation
 import PhComplianceLean.Modules.ElectronicInvoicing
 import PhComplianceLean.Modules.EvidenceReuse
+import PhComplianceLean.Architecture
 
 /-!
   Experimental Lean 4 formal-verification Proof of Concept for bounded Philippine compliance rules.

@@ -16,7 +16,8 @@ def stepIds : List StepId := [.dtiBn, .secOpc, .secCorp, .lguLocalityUnresolved,
 
 def employerRules : List EmployerRule := [.sss, .philHealth, .pagIbig, .compensationWithholding,
   .telecommutingFairTreatment, .withholdingLiability, .telecommutingScope, .doleNotice,
-  .doleEstablishmentCoverage, .disputedControl, .foreignEmployerOfRecord, .implementingCirculars]
+  .doleEstablishmentCoverage, .disputedControl, .foreignEmployerOfRecord, .implementingCirculars,
+  .noReportedEmployees]
 
 structure Entry where
   moduleId : String
@@ -84,7 +85,7 @@ def platformMetadata (k : ProviderKind) : Json :=
     ("effectiveDate", toJson a.effectiveDate)]
 
 /-- Source-controlled wire revision; never derives from local Git state or wall time. -/
-def contractRevision : String := "public-oracles-v1.1"
+def contractRevision : String := "public-oracles-v1.2"
 
 def manifest : Json := Json.mkObj [("manifestVersion", toJson 1),
   ("contractRevision", toJson contractRevision),

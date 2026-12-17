@@ -16,10 +16,12 @@ def FindingStatus.code : FindingStatus → String
   | .notTriggered => "not_triggered"
 
 def finding (id : String) (status : FindingStatus) (a : SourceAnchor)
-    (lane : Option String := none) : Json :=
+    (lane : Option String := none) (citationIds : List String := [a.citationId]) : Json :=
   let layer := if status == .unknown then "U" else a.layer.code
+  let ids := if citationIds.isEmpty then [a.citationId] else citationIds
   json% {id: $id, status: $(status.code), layer: $layer, lane: $lane,
-         citationId: $(a.citationId), ruleStatus: $(a.status.code), effectiveDate: $(a.effectiveDate)}
+         citationId: $(a.citationId), citationIds: $ids,
+         ruleStatus: $(a.status.code), effectiveDate: $(a.effectiveDate)}
 
 def result (e : Entry) (input native : Json) (findings : List Json)
     (prerequisites : List Json := []) : Json :=
@@ -28,13 +30,14 @@ def result (e : Entry) (input native : Json) (findings : List Json)
     ("prerequisites", toJson prerequisites), ("canEmitGreenClearance", toJson false),
     ("isAutoApproved", toJson false), ("legalDetermination", toJson false)])
 
-/-- Sources identify the modeled endpoints, not authority for a legally mandatory order. -/
-def prerequisite (s : StepId) : Option Json :=
-  let choices := s.prerequisiteAlternatives
+/-- Branch-scoped preparation dependencies within the bounded statutory model only;
+    not authority for a legally mandatory filing order. -/
+def prerequisite (f : Registration.Facts) (s : StepId) : Option Json :=
+  let choices := Registration.branchPrerequisiteSteps f s
   if choices.isEmpty then none else
     let ids := ((s :: choices).map (·.sourceAnchor.citationId)).eraseDups
     some (json% {step: $(s.code), anyOf: $(choices.map StepId.code), citationIds: $ids,
-                 scope: "model_preparation_only", legalOrder: false})
+                 scope: "bounded_statutory_model", legalOrder: false})
 
 def stepFinding (s : StepId) : Json :=
   let status := match s with
@@ -59,19 +62,23 @@ def coreResult (j : Json) (f : Registration.Facts) : Json :=
     microThreshold: $(t.micro), vatProxy: $(t.vatProxy), npcDpoReview: $(Registration.npcReview f),
     overdueBadgeEmitted: $(emitsOverdueBadgeTask onlineBadgeDisplayStatus),
     prereqsValid: $(checklistRespectsPrereqs steps), steps: $(steps.map StepId.code)}
-  let taxAnchor := if f.entity == .soleProp then Registration.electionAnchor else Registration.corporateAnchor
+  let taxAnchors := Registration.taxRegimeAnchors f
+  let taxAnchor := taxAnchors.headD
+    (if f.entity == .soleProp then Registration.electionAnchor else Registration.corporateAnchor)
+  let taxCitationIds := taxAnchors.map SourceAnchor.citationId
   let timing := match f.commencement with
     | .unknown => FindingStatus.unknown
     | .notYet => .notTriggered
     | _ => .reviewRequired
   let screens := [finding "microThreshold" (screenStatus t.micro) Registration.microAnchor,
     finding "vatProxy" (screenStatus t.vatProxy) StepId.birVatRegistration.sourceAnchor,
-    finding "taxRegime" (if t.regime.isUnknown then .unknown else .reviewRequired) taxAnchor,
+    finding "taxRegime" (if t.regime.isUnknown then .unknown else .reviewRequired)
+      taxAnchor none taxCitationIds,
     finding "commencement" timing StepId.birCorPrimary.sourceAnchor,
     finding "badgeOverdue" .notTriggered StepId.onlineBadgeOverdueTask.sourceAnchor]
   let npc := if Registration.npcReview f then [] else
     [finding StepId.npcDpoRegistration.code .notTriggered StepId.npcDpoRegistration.sourceAnchor]
-  result core j native (steps.map stepFinding ++ screens ++ npc) (steps.filterMap prerequisite)
+  result core j native (steps.map stepFinding ++ screens ++ npc) (steps.filterMap (prerequisite f))
 
 def classificationCode : ClassificationStatus → String
   | .reportedEmployee => "reportedEmployee"
@@ -102,6 +109,11 @@ def laborResult (j : Json) (w : WorkforceProfile) (c : EmployerContext) : Json :
     employerAttribution: $(reviewJson r.employerAttribution), establishmentCoverage: $(reviewJson r.establishmentCoverage),
     circulars: $(reviewJson r.circulars), withholdingLiability: $(reviewJson r.withholdingLiability),
     telecommutingScope: $(reviewJson r.telecommutingScope), doleNotice: $(reviewJson r.doleNotice)}
+  let classReasons := classificationReasons w c
+  let classAnchor := (classReasons.headD .disputedControl).sourceAnchor
+  let classCitationIds :=
+    if classReasons.isEmpty then [EmployerRule.disputedControl.sourceAnchor.citationId]
+    else classReasons.map (·.sourceAnchor.citationId)
   result labor j native [
     taskFinding "sss" t.requiresSssEmployer .sss,
     taskFinding "philHealth" t.requiresPhilHealthEmployer .philHealth,
@@ -109,7 +121,7 @@ def laborResult (j : Json) (w : WorkforceProfile) (c : EmployerContext) : Json :
     taskFinding "compensationWithholding" t.requiresBirCompensationWithholding .compensationWithholding,
     taskFinding "telecommutingFairTreatment" t.requiresTelecommutingFairTreatment .telecommutingFairTreatment,
     finding "classificationReview" (if r.classification == .unknown then .unknown else .notTriggered)
-      EmployerRule.disputedControl.sourceAnchor,
+      classAnchor none classCitationIds,
     reviewFinding "employerAttribution" r.employerAttribution .foreignEmployerOfRecord,
     reviewFinding "establishmentCoverage" r.establishmentCoverage .doleEstablishmentCoverage,
     reviewFinding "circulars" r.circulars .implementingCirculars,
@@ -126,7 +138,8 @@ def policyResult (j : Json) (p : ProviderEvalInput) : Json :=
     narrowSupport: $(hasNarrowSupport p), statutoryIllegalityInferred: $(isStatutorilyIllegal outcome),
     isAutoApproved: $(isAutoApproved outcome)}
   result policy j native [json% {id: $(p.provider.code), status: $(status.code), layer: $layer,
-    lane: null, citationId: $(a.citationId), ruleStatus: $(a.status.code), effectiveDate: $(a.effectiveDate)}]
+    lane: null, citationId: $(a.citationId), citationIds: $([a.citationId]),
+    ruleStatus: $(a.status.code), effectiveDate: $(a.effectiveDate)}]
 
 def evaluate (id raw : String) : Decode Json := do
   let j ← Input.parse raw

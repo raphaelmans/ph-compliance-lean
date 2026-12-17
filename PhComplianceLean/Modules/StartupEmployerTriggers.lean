@@ -49,7 +49,7 @@ inductive EmployerRule where
   | sss | philHealth | pagIbig | compensationWithholding | telecommutingFairTreatment
   | withholdingLiability | telecommutingScope | doleNotice
   | doleEstablishmentCoverage | disputedControl
-  | foreignEmployerOfRecord | implementingCirculars
+  | foreignEmployerOfRecord | implementingCirculars | noReportedEmployees
   deriving DecidableEq, Repr
 
 def EmployerRule.sourceAnchor : EmployerRule → SourceAnchor
@@ -65,6 +65,7 @@ def EmployerRule.sourceAnchor : EmployerRule → SourceAnchor
   | .disputedControl => ⟨"CIT-WORKER-CONTROL-UNRESOLVED", .unresolved, none, .unreviewed⟩
   | .foreignEmployerOfRecord => ⟨"CIT-FOREIGN-EOR-UNRESOLVED", .unresolved, none, .unreviewed⟩
   | .implementingCirculars => ⟨"CIT-EMPLOYER-CIRCULARS-UNVERIFIED", .unresolved, none, .unreviewed⟩
+  | .noReportedEmployees => ⟨"CIT-NO-REPORTED-EMPLOYEES-UNRESOLVED", .unresolved, none, .unreviewed⟩
 
 /-- Count only reported employees. Contractor disputes remain a separate review question. -/
 def evaluateEmployerObligations (p : WorkforceProfile) : EmployerObligations :=
@@ -201,5 +202,39 @@ theorem unverifiedImplementingCirculars_returnUnknown (p : WorkforceProfile) (c 
     (hu : c.unverifiedImplementingCirculars = true) :
     (evaluateEmployerReview p c).circulars = .unknown .implementingCirculars := by
   simp [evaluateEmployerReview, reviewIf, hu]
+
+/-- Exact Layer-U reasons explaining why `classification == .unknown`, without collapsing
+    multiple triggers or citing contractor-control disputes when only headcount is zero. -/
+def classificationReasons (p : WorkforceProfile) (c : EmployerContext) : List EmployerRule :=
+  let eor := if c.foreignEmployerOfRecord then [.foreignEmployerOfRecord] else []
+  let control :=
+    if p.hasIndependentContractors || p.contractorControlDisputed then [.disputedControl] else []
+  let zero :=
+    if p.phEmployees == 0 && !c.foreignEmployerOfRecord &&
+        !p.hasIndependentContractors && !p.contractorControlDisputed then
+      [.noReportedEmployees]
+    else []
+  eor ++ control ++ zero
+
+theorem zero_employees_only_does_not_cite_disputed_control
+    (p : WorkforceProfile) (c : EmployerContext)
+    (hz : p.phEmployees = 0)
+    (he : c.foreignEmployerOfRecord = false)
+    (hc : p.hasIndependentContractors = false)
+    (hd : p.contractorControlDisputed = false) :
+    classificationReasons p c = [.noReportedEmployees] ∧
+    .disputedControl ∉ classificationReasons p c := by
+  simp [classificationReasons, hz, he, hc, hd]
+
+theorem classificationReasons_nonempty_iff_unknown
+    (p : WorkforceProfile) (c : EmployerContext) :
+    classificationReasons p c ≠ [] ↔
+      (evaluateEmployerReview p c).classification = .unknown := by
+  cases he : c.foreignEmployerOfRecord <;>
+    cases hc : p.hasIndependentContractors <;>
+    cases hd : p.contractorControlDisputed <;>
+    cases hz : (p.phEmployees == 0) <;>
+    simp [classificationReasons, evaluateEmployerReview, evaluateWorkerClassification,
+      he, hc, hd, hz]
 
 end PhComplianceLean.Modules.StartupEmployerTriggers

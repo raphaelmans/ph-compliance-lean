@@ -1,5 +1,7 @@
 # Public platform policy registry — nonstatutory
 
+> Read the [platform policy disclaimer](DISCLAIMER.md) before interpreting any result.
+
 `ProviderPolicies.lean` adapts the **public historical model** at `9b99b1d` and its source registry. That registry pinned **no terms or versions**. The following narrow retrieval notes were supplied on 2026-12-17 (retrieval date, **not** effectivity). They do not verify complete checklists, continuing effect, applicability or endorsement. `assessPolicy` withholds unsupported outcomes; `evaluateProvider` is the historical model only. All rows: `unreviewed`, effective date unknown, dated validation and independent professional boundary review pending. P identifies a mutable model hypothesis; U an unresolved question. Neither is law, approval, a waiver or a finding of illegality. Document combinations and category gates are illustrative model conditions, not verified provider checklists.
 
 | ID | Citation | Layer | First-party locator / scope | Historical branch / theorem in `ProviderPolicies` |

@@ -8,12 +8,43 @@ open PhComplianceLean.Modules.StartupEmployerTriggers
 namespace Input
 open Std.Internal.Parsec Std.Internal.Parsec.String
 
+partial def unsignedNatRest (acc : Nat) : Parser Nat := do
+  match ← peek? with
+  | some c =>
+    if '0' ≤ c && c ≤ '9' then
+      skip
+      unsignedNatRest (acc * 10 + (c.toNat - '0'.toNat))
+    else if c == '.' || c == 'e' || c == 'E' then
+      fail "non-integer number"
+    else
+      return acc
+  | none => return acc
+
+/-- Strict unsigned decimal integer: `"0"` (not followed by a digit, `.` or exponent)
+    or `[1-9][0-9]*` (not followed by `.` or exponent). Rejects `00`, `01`, `-0`, `-1`, `.0`, `e0`. -/
+def unsignedNat : Parser Nat := do
+  let c ← peek!
+  if c == '0' then
+    skip
+    match ← peek? with
+    | some next =>
+      if ('0' ≤ next && next ≤ '9') || next == '.' || next == 'e' || next == 'E' then
+        fail "invalid unsigned integer"
+      else
+        return 0
+    | none => return 0
+  else if '1' ≤ c && c ≤ '9' then
+    skip
+    unsignedNatRest (c.toNat - '0'.toNat)
+  else
+    fail "expected unsigned integer"
+
 def scalar : Parser Json := do
   match ← peek! with
   | '"' => skip; return .str (← Json.Parser.str)
   | 't' => skipString "true"; return .bool true
   | 'f' => skipString "false"; return .bool false
-  | _ => return toJson (← Json.Parser.nat)
+  | _ => return toJson (← unsignedNat)
 
 def fields : Nat → List (String × Json) → Parser Json
   | 0, _ => fail "too many fields"
