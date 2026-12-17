@@ -24,7 +24,26 @@ def expectBad (args : Array String) (input expectedPrefix := "") : IO Unit := do
   unless out.exitCode != 0 && out.stdout == expectedPrefix && (Json.parse out.stderr).isOk do
     throw <| IO.userError s!"negative check failed: {args}"
 
+def checkApprovalGuard (j : Json) : IO Unit := do
+  unless (j.getObjVal? "isAutoApproved").toOption == some (.bool false) &&
+      (j.getObjVal? "autoApproved").toOption.isNone do
+    throw <| IO.userError "approval guard missing, true or aliased"
+
+def checkResult (j : Json) (isPolicy : Bool) : IO Unit := do
+  unless (j.getObjVal? "contractRevision").toOption == some (.str contractRevision) do
+    throw <| IO.userError "result revision mismatch"
+  checkApprovalGuard j
+  if isPolicy then
+    let .ok native := j.getObjVal? "native" | throw <| IO.userError "missing policy native result"
+    checkApprovalGuard native
+  let .ok edges := j.getObjVal? "prerequisites" >>= Json.getArr? | throw <| IO.userError "missing edges"
+  for edge in edges do
+    unless (edge.getObjVal? "legalOrder").toOption == some (.bool false) do
+      throw <| IO.userError "unsupported legal order"
+
 def main : IO Unit := do
+  unless !contractRevision.isEmpty && (manifest.getObjVal? "contractRevision").toOption == some (.str contractRevision) do
+    throw <| IO.userError "manifest revision mismatch"
   unless entries.length == 16 && (entries.map Entry.moduleId).eraseDups.length == 16 &&
       (entries.filter (·.schemaVersion.isSome)).length == 3 do throw <| IO.userError "manifest inventory"
   for _ in [:2] do expectOk #["--manifest"] "" (manifest.compress ++ "\n")
@@ -45,6 +64,8 @@ def main : IO Unit := do
       throw <| IO.userError "fixture size"
     for raw in lines, response in results do
       expectOk (args.push raw) "" (response ++ "\n")
+      let .ok j := Json.parse response | throw <| IO.userError "invalid fixture"
+      checkResult j (id == policy.moduleId)
     let first := lines.headD ""
     let ver := toString (e.schemaVersion.getD 0)
     let tag := "\"schemaVersion\":" ++ ver
@@ -67,6 +88,7 @@ def main : IO Unit := do
         raw.replace "\"accountVerified\":false" "\"accountVerified\":true" else raw
     let out ← invoke #["--eval-module", policy.moduleId, raw]
     let .ok j := Json.parse out.stdout | throw <| IO.userError "invalid policy result"
+    checkResult j true
     let value := j.getObjVal? "native" >>= (·.getObjVal? "outcome") >>= Json.getStr?
     unless value.toOption == some expected do throw <| IO.userError s!"policy outcome: {provider}"
   expectBad #["--eval-module-stdin", "unlisted"]

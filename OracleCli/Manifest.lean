@@ -83,7 +83,11 @@ def platformMetadata (k : ProviderKind) : Json :=
     ("layer", toJson a.layer.code), ("ruleStatus", toJson a.status.code),
     ("effectiveDate", toJson a.effectiveDate)]
 
+/-- Source-controlled wire revision; never derives from local Git state or wall time. -/
+def contractRevision : String := "public-oracles-v1.1"
+
 def manifest : Json := Json.mkObj [("manifestVersion", toJson 1),
+  ("contractRevision", toJson contractRevision),
   ("modules", toJson (entries.map fun e => Json.mkObj (e.fields ++
     if e.moduleId == policy.moduleId then
       [("platforms", toJson (platforms.map platformMetadata)),

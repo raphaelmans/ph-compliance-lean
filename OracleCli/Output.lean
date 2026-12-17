@@ -23,9 +23,10 @@ def finding (id : String) (status : FindingStatus) (a : SourceAnchor)
 
 def result (e : Entry) (input native : Json) (findings : List Json)
     (prerequisites : List Json := []) : Json :=
-  Json.mkObj (e.fields ++ [("input", input), ("native", native), ("findings", toJson findings),
+  Json.mkObj (e.fields ++ [("contractRevision", toJson contractRevision),
+    ("input", input), ("native", native), ("findings", toJson findings),
     ("prerequisites", toJson prerequisites), ("canEmitGreenClearance", toJson false),
-    ("autoApproved", toJson false), ("legalDetermination", toJson false)])
+    ("isAutoApproved", toJson false), ("legalDetermination", toJson false)])
 
 /-- Sources identify the modeled endpoints, not authority for a legally mandatory order. -/
 def prerequisite (s : StepId) : Option Json :=
@@ -123,7 +124,7 @@ def policyResult (j : Json) (p : ProviderEvalInput) : Json :=
   let layer := if outcome == .unknown then "U" else a.layer.code
   let native := json% {outcome: $(outcome.code), historicalModelOnly: $((evaluateProvider p).code),
     narrowSupport: $(hasNarrowSupport p), statutoryIllegalityInferred: $(isStatutorilyIllegal outcome),
-    autoApproved: $(isAutoApproved outcome)}
+    isAutoApproved: $(isAutoApproved outcome)}
   result policy j native [json% {id: $(p.provider.code), status: $(status.code), layer: $layer,
     lane: null, citationId: $(a.citationId), ruleStatus: $(a.status.code), effectiveDate: $(a.effectiveDate)}]
 
