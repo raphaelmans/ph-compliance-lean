@@ -10,6 +10,7 @@
 
 - [**Index 1 · Philippine Digital Economy**](#domain-1) — the only domain with implemented Lean models. The 15 issue scopes cover bounded digital-business questions, not the whole economy.
 - [**Index 6 · Philippine Taxation**](./indexes/tax/README.md) — standalone research inventory. **225 candidate items**, not new proofs. Other domains link to the same tax questions instead of maintaining separate tax rules.
+- [**Index 7 · Philippine Labor Law and Social Legislation**](./indexes/employment/README.md) — standalone cross-cutting research inventory (**23 candidate items**, lead-only unreviewed proposals; no new Lean modules, oracle routes, or legal approval). Reuses [#18](https://github.com/raphaelmans/ph-compliance-lean/issues/18) as partial readiness overlap only and defers payroll and compensation tax rules to [Index 6](./indexes/tax/README.md).
 - [**Indexes 2–5**](#planned-domains) — food and retail, property, building permits and regulated industries. Planned, not implemented.
 
 ## Companion Open Research (`balaod.ph/research`)
@@ -81,6 +82,25 @@ The source text controls. Guides are optional context; neither a guide nor a pro
 | [Special taxes, regulatory charges and sector incentives](./indexes/tax/special-laws.md) | 15 | Research only |
 
 Each entry identifies the question, source, proposed proof and a failure or unresolved case. The inventory references relevant Index 1 work without counting it again. It does not implement a tax calculator, current filing calendar or professional review.
+
+---
+
+## Index 7 · Philippine Labor Law and Social Legislation
+
+[Open the standalone labor index](./indexes/employment/README.md) · [Existing #18 overlap](./indexes/employment/README.md#existing-18-overlap) · [Index 6 tax boundary](./indexes/employment/README.md#tax-ownership) · [Evidence rules](./indexes/employment/README.md#evidence-rules)
+
+This index uses **editorial classification only**, separate from substantive Philippine law: the subject name follows the [Supreme Court 2026 Bar Examinations subject list](https://sc.judiciary.gov.ph/bar-2026/) (and Bulletin No. 1 schedule), while the six selected division headings follow §§III–VIII of the [Supreme Court 2026 Bar Bulletin No. 1 syllabus ("Labor and Social Legislation")](https://sc.judiciary.gov.ph/wp-content/uploads/2025/10/2026-BAR-Bar-Bulletin-No.-1-October-16-2025.pdf) (§II recruitment and placement is not covered here). Neither document confers substantive legal authority.
+
+| Research division | Items | Implementation status |
+|---|---:|---|
+| [7A · Employment relationship (§III)](./indexes/employment/README.md#employment-relationship) | 4 | Lead-only research |
+| [7B · Labor standards (§IV)](./indexes/employment/README.md#labor-standards) | 6 | Lead-only research |
+| [7C · Labor relations (§V)](./indexes/employment/README.md#labor-relations) | 3 | Lead-only research |
+| [7D · Suspension and termination (§VI)](./indexes/employment/README.md#suspension-termination) | 4 | Lead-only research |
+| [7E · Social legislation (§VII)](./indexes/employment/README.md#social-legislation) | 3 | Lead-only research |
+| [7F · Labor adjudication (§VIII)](./indexes/employment/README.md#labor-adjudication) | 3 | Lead-only research |
+
+All 23 entries are unreviewed research leads with explicit pinpoint, version, and review gaps. Existing [`#18`](https://github.com/raphaelmans/ph-compliance-lean/issues/18) remains partial readiness overlap only, and [Index 6](./indexes/tax/README.md) retains sole ownership of payroll and compensation tax questions.
 
 ---
 
