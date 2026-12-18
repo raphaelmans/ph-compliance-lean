@@ -29,6 +29,8 @@ run_cmd do
           throwError "Forbidden employer dependency: {target}"
         if name == `PhComplianceLean.Modules.SenaConciliation && target != `PhComplianceLean.Common then
           throwError "Forbidden sena dependency: {target}"
+        if name == `PhComplianceLean.Modules.NlrcComplaintCatalog && target != `PhComplianceLean.Common then
+          throwError "Forbidden nlrc dependency: {target}"
         if root == `UseCases then
           unless (`UseCases).isPrefixOf target || (`PhComplianceLean).isPrefixOf target do
             throwError "Forbidden use-case dependency: {name} imports {target}"

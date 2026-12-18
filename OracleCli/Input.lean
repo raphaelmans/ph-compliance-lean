@@ -5,6 +5,7 @@ namespace OracleCli
 open Lean PhComplianceLean PhPlatformPolicies.ProviderPolicies
 open PhComplianceLean.Modules.StartupEmployerTriggers
 open PhComplianceLean.Modules.SenaConciliation
+open PhComplianceLean.Modules.NlrcComplaintCatalog
 
 namespace Input
 open Std.Internal.Parsec Std.Internal.Parsec.String
@@ -62,7 +63,7 @@ def fields : Nat → List (String × Json) → Parser Json
     | _ => fail "invalid separator"
 
 def parse (s : String) : Except String Json :=
-  Parser.run (do ws; skipString "{"; fields 14 []) s
+  Parser.run (do ws; skipString "{"; fields 32 []) s
 
 end Input
 
@@ -160,5 +161,83 @@ def decodeDismissalSenaScenario (j : Json) : Decode SenaFacts := do
     hasPayOrFinalPayConcern := ← boolField j "hasPayOrFinalPayConcern"
     hasExclusionOrCbaFlag := ← boolField j "hasExclusionOrCbaFlag"
     hasOptionalEvidenceNotes := ← boolField j "hasOptionalEvidenceNotes" }
+
+def parseNlrcClassification : String → Option NlrcClassification
+  | "reportedEmployee" => some .reportedEmployee
+  | "disputedOrUncertain" => some .disputedOrUncertain
+  | "contractorOrAgency" => some .contractorOrAgency
+  | "unknown" => some .unknown
+  | _ => none
+
+def parseEerContinuity : String → Option EerContinuity
+  | "active" => some .active
+  | "severed" => some .severed
+  | "unknown" => some .unknown
+  | _ => none
+
+def parseMoneyClaimBand : String → Option MoneyClaimBand
+  | "none" => some .none
+  | "upTo5000" => some .upTo5000
+  | "above5000" => some .above5000
+  | "unknown" => some .unknown
+  | _ => none
+
+def parseSpecialRegime : String → Option SpecialRegime
+  | "privateGeneral" => some .privateGeneral
+  | "cbaOrUnionOrStrike" => some .cbaOrUnionOrStrike
+  | "ofwOrSeafarer" => some .ofwOrSeafarer
+  | "kasambahay" => some .kasambahay
+  | "publicSectorCsc" => some .publicSectorCsc
+  | "corporateOfficer" => some .corporateOfficer
+  | "nonEerCivil" => some .nonEerCivil
+  | "unknown" => some .unknown
+  | _ => none
+
+def parseComplaintStage : String → Option ComplaintStage
+  | "notSubmitted" => some .notSubmitted
+  | "senaSubmittedAwaitingValidation" => some .senaSubmittedAwaitingValidation
+  | "senaConferenceScheduled" => some .senaConferenceScheduled
+  | "senaReferralIssued" => some .senaReferralIssued
+  | "nlrcDocketedOrPending" => some .nlrcDocketedOrPending
+  | "postDecisionOrExecution" => some .postDecisionOrExecution
+  | "unknown" => some .unknown
+  | _ => none
+
+def parseProceduralDisposition : String → Option ProceduralDisposition
+  | "openOrPending" => some .openOrPending
+  | "settled" => some .settled
+  | "nonSettled" => some .nonSettled
+  | "withdrawnOrDismissed" => some .withdrawnOrDismissed
+  | "unknown" => some .unknown
+  | _ => none
+
+def parseReferralPosture : String → Option ReferralPosture
+  | "none" => some .none
+  | "requestedByParty" => some .requestedByParty
+  | "issuedByOfficer" => some .issuedByOfficer
+  | "unknown" => some .unknown
+  | _ => none
+
+def decodeNlrcLaborComplaintScenario (j : Json) : Decode NlrcComplaintFacts := do
+  checkScenario j nlrcLaborComplaintScenario 18
+  return {
+    claimDismissalOrSuspension := ← boolField j "claimDismissalOrSuspension"
+    claimWagesOrBenefits := ← boolField j "claimWagesOrBenefits"
+    claimFinalPayOrCoe := ← boolField j "claimFinalPayOrCoe"
+    claimIllegalDeduction := ← boolField j "claimIllegalDeduction"
+    claimSettlementBreachOrQuitclaim := ← boolField j "claimSettlementBreachOrQuitclaim"
+    claimMissingContributions := ← boolField j "claimMissingContributions"
+    remedyReinstatement := ← boolField j "remedyReinstatement"
+    remedyMoneyOrBackwages := ← boolField j "remedyMoneyOrBackwages"
+    remedyEnforcementOrRecords := ← boolField j "remedyEnforcementOrRecords"
+    classification := ← enumField j "classification" parseNlrcClassification
+    employmentRelationshipActive := ← enumField j "employmentRelationshipActive" parseEerContinuity
+    moneyClaimBand := ← enumField j "moneyClaimBand" parseMoneyClaimBand
+    specialRegime := ← enumField j "specialRegime" parseSpecialRegime
+    stage := ← enumField j "stage" parseComplaintStage
+    disposition := ← enumField j "disposition" parseProceduralDisposition
+    referral := ← enumField j "referral" parseReferralPosture
+    hasOptionalEvidenceNotes := ← boolField j "hasOptionalEvidenceNotes"
+    hasUrgentOshOrExclusionFlag := ← boolField j "hasUrgentOshOrExclusionFlag" }
 
 end OracleCli

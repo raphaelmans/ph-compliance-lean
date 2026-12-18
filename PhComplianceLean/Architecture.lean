@@ -7,6 +7,7 @@ import PhComplianceLean.Proofs
 import PhComplianceLean.Checks
 import PhComplianceLean.Modules.StartupEmployerTriggers
 import PhComplianceLean.Modules.SenaConciliation
+import PhComplianceLean.Modules.NlrcComplaintCatalog
 import PhComplianceLean.Modules.SoftwareIpLiability
 import PhComplianceLean.Modules.BspPaymentBoundaries
 import PhComplianceLean.Modules.ClickwrapAssent
@@ -31,7 +32,8 @@ run_cmd do
     (`PhComplianceLean.Common, []),
     (`PhComplianceLean.Model, [`PhComplianceLean.Common]),
     (`PhComplianceLean.Modules.StartupEmployerTriggers, [`PhComplianceLean.Common]),
-    (`PhComplianceLean.Modules.SenaConciliation, [`PhComplianceLean.Common])]
+    (`PhComplianceLean.Modules.SenaConciliation, [`PhComplianceLean.Common]),
+    (`PhComplianceLean.Modules.NlrcComplaintCatalog, [`PhComplianceLean.Common])]
   for (name, allowed) in boundaries do
     let some i := header.moduleNames.idxOf? name | throwError "Missing boundary {name}"
     for dep in header.moduleData[i]!.imports do
