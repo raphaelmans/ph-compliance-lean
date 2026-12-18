@@ -6,6 +6,7 @@ namespace OracleCli
 open Lean PhComplianceLean PhPlatformPolicies.ProviderPolicies
 open PhComplianceLean.Modules.StartupEmployerTriggers
 open PhComplianceLean.Modules.SenaConciliation
+open PhComplianceLean.Modules.NlrcComplaintCatalog
 open UseCases
 
 def platforms : List ProviderKind := [.paymongo, .xenditPh, .paddleMor, .appleDeveloper,
@@ -45,6 +46,10 @@ def senaLibrary : Entry := ⟨"ph.index7.senaConciliation", some 7,
   "PhComplianceLean.Modules.SenaConciliation", none,
   (allSenaRules.map (·.sourceAnchor.citationId)).eraseDups.mergeSort⟩
 
+def nlrcLibrary : Entry := ⟨"ph.index7.nlrcComplaintCatalog", some 7,
+  "PhComplianceLean.Modules.NlrcComplaintCatalog", none,
+  (allNlrcRules.map (·.sourceAnchor.citationId)).eraseDups.mergeSort⟩
+
 def entries : List Entry := [core,
   library "aiGovernancePrivacy" "AiGovernancePrivacy"
     ["CIT-AI-VERTICAL-SECTOR-U", "CIT-NPC-2022-04", "CIT-NPC-2024-04", "CIT-RA-10173"],
@@ -75,7 +80,7 @@ def entries : List Entry := [core,
     ["CIT-IPOPHL-MC-2023-001", "CIT-RA-10372-8-9", "CIT-RA-386-6-1306-2034", "CIT-RA-8293-DAU",
      "CIT-RA-8293-MARKS", "CIT-RA-8293-SOFTWARE", "CIT-RA-8491-FLAG", "CIT-SOFTWARE-IP-REVIEW-U",
      "CIT-TRAIN-79-264B"],
-  labor, senaLibrary, policy]
+  labor, senaLibrary, nlrcLibrary, policy]
 
 structure ScenarioEntry where
   scenarioId : String
@@ -93,8 +98,98 @@ def dismissalSenaScenario : ScenarioEntry :=
   ⟨DismissalSenaPrep.scenarioId, 7, DismissalSenaPrep.leanModule,
    DismissalSenaPrep.schemaVersion, true, DismissalSenaPrep.scenarioCitationIds⟩
 
+def nlrcLaborComplaintScenario : ScenarioEntry :=
+  ⟨NlrcLaborComplaint.scenarioId, 7, NlrcLaborComplaint.leanModule,
+   NlrcLaborComplaint.schemaVersion, true, NlrcLaborComplaint.scenarioCitationIds⟩
+
 def scenarioEntries : List ScenarioEntry :=
-  [businessRegistrationScenario, dismissalSenaScenario]
+  [businessRegistrationScenario, dismissalSenaScenario, nlrcLaborComplaintScenario]
+
+structure ComplaintCatalogEntry where
+  catalogId : String
+  indexRef : Nat
+  coverageStatus : String
+  scenarioId : Option String
+  leanModule : String
+  coverageRationale : String
+  citationIds : List String
+  syntheticReviewOnly : Bool
+
+private def nlrcRuleCits (rs : List NlrcRule) : List String :=
+  (rs.map (·.sourceAnchor.citationId)).eraseDups.mergeSort
+
+def complaintCatalogEntries : List ComplaintCatalogEntry :=
+  [{ catalogId := "nlrc.catalog.illegal_dismissal_suspension"
+     indexRef := 7
+     coverageStatus := "executable"
+     scenarioId := some NlrcLaborComplaint.scenarioId
+     leanModule := NlrcLaborComplaint.leanModule
+     coverageRationale := "Bounded synthetic/review-only private-general dismissal, constructive dismissal, and suspension preparation flow with SEnA pre-docketing and verified-complaint boundaries."
+     citationIds := nlrcRuleCits [.laJurisdiction, .terminationCauses, .senaStatutory, .doleSenaIrr, .nlrcRules2025, .workerControlU, .meritsOutOfScopeU]
+     syntheticReviewOnly := true },
+   { catalogId := "nlrc.catalog.wages_benefits_money_claims"
+     indexRef := 7
+     coverageStatus := "executable"
+     scenarioId := some NlrcLaborComplaint.scenarioId
+     leanModule := NlrcLaborComplaint.leanModule
+     coverageRationale := "Bounded synthetic/review-only wages, 13th-month pay, and statutory money-claim intake screening DOLE Art. 128/129 vs. NLRC Art. 224 boundaries without computing amounts or deadlines."
+     citationIds := nlrcRuleCits [.laJurisdiction, .doleVisitorial, .doleSmallClaims, .wagesContracting, .thirteenthMonth, .doleNlrcBoundary, .prescriptionBoundary]
+     syntheticReviewOnly := true },
+   { catalogId := "nlrc.catalog.final_pay_coe_deductions"
+     indexRef := 7
+     coverageStatus := "executable"
+     scenarioId := some NlrcLaborComplaint.scenarioId
+     leanModule := NlrcLaborComplaint.leanModule
+     coverageRationale := "Bounded synthetic/review-only final pay, Certificate of Employment (COE), and illegal-deduction intake with pending primary PDF verification markers."
+     citationIds := nlrcRuleCits [.laJurisdiction, .wagesContracting, .doleContractingFinalPay, .senaStatutory, .doleSenaIrr]
+     syntheticReviewOnly := true },
+   { catalogId := "nlrc.catalog.settlement_quitclaim_enforcement"
+     indexRef := 7
+     coverageStatus := "executable"
+     scenarioId := some NlrcLaborComplaint.scenarioId
+     leanModule := NlrcLaborComplaint.leanModule
+     coverageRationale := "Bounded synthetic/review-only compromise agreement, quitclaim review, and post-decision appeal/execution checklist without deciding validity or deadlines."
+     citationIds := nlrcRuleCits [.compromiseBar, .quitclaimBoundary, .appealExecution, .senaStatutory, .nlrcRules2025]
+     syntheticReviewOnly := true },
+   { catalogId := "nlrc.catalog.mixed_claims_and_forum_boundaries"
+     indexRef := 7
+     coverageStatus := "executable"
+     scenarioId := some NlrcLaborComplaint.scenarioId
+     leanModule := NlrcLaborComplaint.leanModule
+     coverageRationale := "Bounded synthetic/review-only multi-claim intake preserving wrong-forum, corporate-officer, public-sector CSC, and non-EER civil carve-out warnings without selecting a forum."
+     citationIds := nlrcRuleCits [.laJurisdiction, .doleVisitorial, .doleSmallClaims, .doleNlrcBoundary, .corpOfficerBoundary, .senaExclusionU, .meritsOutOfScopeU]
+     syntheticReviewOnly := true },
+   { catalogId := "nlrc.catalog.ulp_union_cba_strike"
+     indexRef := 7
+     coverageStatus := "review_queue"
+     scenarioId := none
+     leanModule := "PhComplianceLean.Modules.NlrcComplaintCatalog"
+     coverageRationale := "Deferred to review queue: Title VII-A Book V CBA/Voluntary Arbitration, BLR inter/intra-union conflicts, ULP, and strike/lockout jurisdiction require dedicated statutory modeling and Tier 1 IBP counsel review."
+     citationIds := nlrcRuleCits [.blrUnion, .ulpBoundary, .cbaVaBoundary, .strikeLockoutBoundary, .senaExclusionU]
+     syntheticReviewOnly := true },
+   { catalogId := "nlrc.catalog.ofw_seafarer_migrant"
+     indexRef := 7
+     coverageStatus := "review_queue"
+     scenarioId := none
+     leanModule := "PhComplianceLean.Modules.NlrcComplaintCatalog"
+     coverageRationale := "Deferred to review queue: R.A. 8042/10022/11641 DMW-vs-NLRC jurisdictional split and post-Nov 11, 2026 SC En Banc Matula (G.R. No. 278986) hold on R.A. 12021 seafarer disputes require separate primary verification and Tier 1 counsel review."
+     citationIds := nlrcRuleCits [.ofwSplit, .seafarerHold, .senaExclusionU]
+     syntheticReviewOnly := true },
+   { catalogId := "nlrc.catalog.kasambahay_domestic"
+     indexRef := 7
+     coverageStatus := "review_queue"
+     scenarioId := none
+     leanModule := "PhComplianceLean.Modules.NlrcComplaintCatalog"
+     coverageRationale := "Deferred to review queue: R.A. 10361 Sec. 37 domestic-worker routing to DOLE Regional Office remains held pending primary IRR Rule XI PDF retrieval and harmonization review."
+     citationIds := nlrcRuleCits [.kasambahayBoundary, .senaExclusionU]
+     syntheticReviewOnly := true }]
+
+def ComplaintCatalogEntry.fields (c : ComplaintCatalogEntry) : List (String × Json) :=
+  [("catalogId", toJson c.catalogId), ("indexRef", toJson c.indexRef),
+   ("coverageStatus", toJson c.coverageStatus), ("scenarioId", toJson c.scenarioId),
+   ("leanModule", toJson c.leanModule), ("coverageRationale", toJson c.coverageRationale),
+   ("citationIds", toJson c.citationIds), ("syntheticReviewOnly", toJson c.syntheticReviewOnly),
+   ("reviewStatus", toJson "unreviewed"), ("evidenceTier", toJson "Tier 2")]
 
 def ScenarioEntry.fields (s : ScenarioEntry) : List (String × Json) :=
   [("scenarioId", toJson s.scenarioId), ("indexRef", toJson s.indexRef),
@@ -128,6 +223,7 @@ def manifest : Json := Json.mkObj [("manifestVersion", toJson 1),
       [("platforms", toJson (platforms.map platformMetadata)),
        ("categories", toJson (categories.map ProviderCategory.code))]
     else []))),
-  ("scenarios", toJson (scenarioEntries.map fun s => Json.mkObj s.fields))]
+  ("scenarios", toJson (scenarioEntries.map fun s => Json.mkObj s.fields)),
+  ("complaintCatalog", toJson (complaintCatalogEntries.map fun c => Json.mkObj c.fields))]
 
 end OracleCli

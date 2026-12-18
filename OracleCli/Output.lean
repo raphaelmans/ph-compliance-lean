@@ -184,6 +184,7 @@ def guardsJson (g : ScenarioGuards) : Json :=
     meritsDecided: $(g.meritsDecided),
     forumSelected: $(g.forumSelected),
     deadlineComputed: $(g.deadlineComputed),
+    amountComputed: $(g.amountComputed),
     realFilingAuthorized: $(g.realFilingAuthorized)
   }
 
@@ -217,6 +218,8 @@ def evaluateScenario (id raw : String) : Decode Json := do
     return scenarioResultJson j (BusinessRegistration.evaluate (← decodeBusinessRegistrationScenario j))
   if id == dismissalSenaScenario.scenarioId then
     return scenarioResultJson j (DismissalSenaPrep.evaluate (← decodeDismissalSenaScenario j))
+  if id == nlrcLaborComplaintScenario.scenarioId then
+    return scenarioResultJson j (NlrcLaborComplaint.evaluate (← decodeNlrcLaborComplaintScenario j))
   throw "unsupported scenario"
 
 end OracleCli

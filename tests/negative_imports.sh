@@ -31,7 +31,7 @@ check_boundary() (
   if [[ $name == standalone ]]; then checker=PhComplianceLean/Architecture; fi
   compile_module "$checker"
   local file=${module//.//}
-  if [[ $name == employer || $name == sena ]]; then
+  if [[ $name == employer || $name == sena || $name == nlrc ]]; then
     { printf 'import %s\n' "$dependency"; cat "$file.lean"; } > modified.lean
     mv modified.lean "$file.lean"
     compile_module "$file"
@@ -71,3 +71,5 @@ check_boundary kernel_usecase PhComplianceLean.Modules.BadProbe UseCases.Contrac
   'Forbidden dependency: PhComplianceLean.Modules.BadProbe imports UseCases.Contract'
 check_boundary usecase_policy UseCases.BadProbe PhPlatformPolicies.ProviderPolicies \
   'Forbidden use-case dependency: UseCases.BadProbe imports PhPlatformPolicies.ProviderPolicies'
+check_boundary nlrc PhComplianceLean.Modules.NlrcComplaintCatalog PhComplianceLean.Model \
+  'Forbidden nlrc dependency: PhComplianceLean.Model'

@@ -87,7 +87,7 @@ Each entry identifies the question, source, proposed proof and a failure or unre
 
 ## Index 7 · Philippine Labor Law and Social Legislation
 
-[Open the standalone labor index](./indexes/employment/README.md) · [Existing #18 overlap](./indexes/employment/README.md#existing-18-overlap) · [Index 6 tax boundary](./indexes/employment/README.md#tax-ownership) · [Evidence rules](./indexes/employment/README.md#evidence-rules)
+[Open the standalone labor index](./indexes/employment/README.md) · [NLRC complaint catalog (synthetic / review-only)](./indexes/employment/nlrc-complaint-catalog.md) · [Practitioner review packet (IBP review pending)](./indexes/employment/practitioner-review-packet.md) · [Existing #18 overlap](./indexes/employment/README.md#existing-18-overlap) · [Index 6 tax boundary](./indexes/employment/README.md#tax-ownership) · [Evidence rules](./indexes/employment/README.md#evidence-rules)
 
 This index uses **editorial classification only**, separate from substantive Philippine law: the subject name follows the [Supreme Court 2026 Bar Examinations subject list](https://sc.judiciary.gov.ph/bar-2026/) (and Bulletin No. 1 schedule), while the six selected division headings follow §§III–VIII of the [Supreme Court 2026 Bar Bulletin No. 1 syllabus ("Labor and Social Legislation")](https://sc.judiciary.gov.ph/wp-content/uploads/2025/10/2026-BAR-Bar-Bulletin-No.-1-October-16-2025.pdf) (§II recruitment and placement is not covered here). Neither document confers substantive legal authority.
 

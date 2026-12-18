@@ -6,6 +6,7 @@ import PhComplianceLean.Proofs
 import PhComplianceLean.Checks
 import PhComplianceLean.Modules.StartupEmployerTriggers
 import PhComplianceLean.Modules.SenaConciliation
+import PhComplianceLean.Modules.NlrcComplaintCatalog
 import PhComplianceLean.Modules.SoftwareIpLiability
 import PhComplianceLean.Modules.BspPaymentBoundaries
 import PhComplianceLean.Modules.ClickwrapAssent

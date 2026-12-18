@@ -12,10 +12,10 @@ namespace UseCases
 open PhComplianceLean
 
 /-- Source-controlled rules revision independent of wall time and Git state. -/
-def rulesRevision : String := "ph-compliance-lean-rules-v2.0"
+def rulesRevision : String := "ph-compliance-lean-rules-v2.1"
 
 /-- Source-controlled wire revision for ScenarioEvaluationResult v1. -/
-def scenarioContractRevision : String := "public-scenarios-v1.0"
+def scenarioContractRevision : String := "public-scenarios-v1.1"
 
 inductive StepStatus where
   | ready
@@ -54,6 +54,7 @@ structure ScenarioGuards where
   meritsDecided : Bool := false
   forumSelected : Bool := false
   deadlineComputed : Bool := false
+  amountComputed : Bool := false
   realFilingAuthorized : Bool := false
   deriving DecidableEq, Repr
 
@@ -66,6 +67,7 @@ def ScenarioGuards.allFalse (g : ScenarioGuards) : Bool :=
   !g.meritsDecided &&
   !g.forumSelected &&
   !g.deadlineComputed &&
+  !g.amountComputed &&
   !g.realFilingAuthorized
 
 structure ScenarioStep where

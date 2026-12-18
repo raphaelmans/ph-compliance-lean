@@ -138,8 +138,10 @@ def checkStrict (id first tag : String) : IO Unit := do
   for value in invalid do
     rejectBoth (first.replace tag ("\"schemaVersion\":" ++ value))
   rejectBoth (first.replace tag (tag ++ "," ++ tag.replace "schemaVersion" "\\u0073chemaVersion"))
-  let extras := (List.range (15 - (first.splitOn ",").length)).map fun i => s!",\"extra{i}\":0"
-  rejectBoth (first.replace tag (tag ++ String.join extras))
+  -- Both +1 extra field (schema size check) and 33-field fuel overflow (fields 32 [])
+  rejectBoth (first.replace tag (tag ++ ",\"extra0\":0"))
+  let extras33 := (List.range (33 - (first.splitOn ",").length)).map fun i => s!",\"extra{i}\":0"
+  rejectBoth (first.replace tag (tag ++ String.join extras33))
   if id == core.moduleId || id == labor.moduleId then
     let fact := if id == core.moduleId then "\"annualGrossSalesPhp\":" else "\"phEmployees\":"
     let old := if id == core.moduleId then "\"unknown\"" else "0"
@@ -148,6 +150,106 @@ def checkStrict (id first tag : String) : IO Unit := do
   if id == core.moduleId then
     rejectBoth (first.replace "\"notApplicable\"" "\"invalid\"")
     rejectBoth (first.replace "\"premisesUse\":\"unknown\"" "\"premisesUse\":\"invalid\"")
+
+def checkNlrcScenarioInvariants (j : Json) (n : Nat) : IO Unit := do
+  unless (← field j "syntheticReviewOnly") == true do
+    throw <| IO.userError s!"nlrc syntheticReviewOnly not true at fixture {n}"
+  let guards : Json ← field j "guards"
+  for g in ["canEmitGreenClearance", "isAutoApproved", "legalDetermination",
+      "meritsDecided", "forumSelected", "deadlineComputed", "amountComputed",
+      "realFilingAuthorized"] do
+    unless (← field guards g) == false do
+      throw <| IO.userError s!"nlrc guard not false: {g} at fixture {n}"
+  let steps : Array Json ← field j "steps"
+  let nextIds : Array String ← field j "nextStepIds"
+  let mfs : Array Json ← field j "missingFacts"
+  let mfIds : Array String ← mfs.mapM (fun mf => field mf "factId")
+  let findStep := fun (sid : String) =>
+    steps.find? (fun st => (st.getObjVal? "id").toOption == some (.str sid))
+  -- Optional evidence is always optional_preparation, never mandatory
+  let some opt := findStep "nlrc_organize_optional_evidence"
+    | throw <| IO.userError s!"missing nlrc optional evidence step at fixture {n}"
+  unless (← field opt "requirementKind") == "optional_preparation" do
+    throw <| IO.userError s!"nlrc optional evidence marked mandatory at fixture {n}"
+  -- Submitted/scheduled/referred/docketed/post-decision fixtures never recommend duplicate RFA
+  if [3, 4, 5, 6, 7].contains n then
+    let some rfa := findStep "nlrc_prepare_or_submit_sena_rfa"
+      | throw <| IO.userError s!"missing nlrc rfa step at fixture {n}"
+    unless !nextIds.contains "nlrc_prepare_or_submit_sena_rfa" &&
+        (← field rfa "status") == "completed" do
+      throw <| IO.userError s!"duplicate nlrc RFA recommendation at fixture {n}"
+  -- Referral-requested / non-settled without officer-issued referral never unlocks referral/complaint prep
+  if [5, 10].contains n then
+    let some refStep := findStep "nlrc_verify_issued_sena_referral"
+      | throw <| IO.userError s!"missing nlrc referral step at fixture {n}"
+    let some prepStep := findStep "nlrc_prepare_verified_complaint_and_position_paper"
+      | throw <| IO.userError s!"missing nlrc prep step at fixture {n}"
+    let refStatus : String ← field refStep "status"
+    let prepStatus : String ← field prepStep "status"
+    unless !nextIds.contains "nlrc_verify_issued_sena_referral" &&
+        !nextIds.contains "nlrc_prepare_verified_complaint_and_position_paper" &&
+        refStatus != "ready" && refStatus != "needs_review" &&
+        prepStatus != "ready" && prepStatus != "needs_review" &&
+        mfIds.contains "issuedReferralDocument" do
+      throw <| IO.userError s!"referral request unlocked referral/complaint prep at fixture {n}"
+  -- Uncertain/contractor/unknown classification preserves non-empty nextStepIds and surfaces classification
+  if [8, 9, 10].contains n then
+    let some rfa := findStep "nlrc_prepare_or_submit_sena_rfa"
+      | throw <| IO.userError s!"missing nlrc rfa step at fixture {n}"
+    unless !nextIds.isEmpty && mfIds.contains "classification" &&
+        (← field rfa "status") != "not_applicable" do
+      throw <| IO.userError s!"uncertain classification denied assistance at fixture {n}"
+  -- Special-regime carve-out / exclusion never recommends default SEnA RFA
+  if [9, 10].contains n then
+    let some rfa := findStep "nlrc_prepare_or_submit_sena_rfa"
+      | throw <| IO.userError s!"missing nlrc rfa step at fixture {n}"
+    unless !nextIds.contains "nlrc_prepare_or_submit_sena_rfa" &&
+        (← field rfa "status") != "ready" &&
+        mfIds.contains "specialRegimeOrExclusion" do
+      throw <| IO.userError s!"special regime/exclusion recommended default RFA at fixture {n}"
+  -- Row 11: mixed claim (dismissal + unpaid wages + missing statutory contributions)
+  let some contrib := findStep "nlrc_route_statutory_contributions_out_of_scope"
+    | throw <| IO.userError s!"missing statutory contributions step at fixture {n}"
+  if n == 11 then
+    let some scope := findStep "nlrc_scope_concerns_and_claims"
+      | throw <| IO.userError "missing nlrc scope step at fixture 11"
+    let scopeCits : Array String ← field scope "citationIds"
+    let contribCits : Array String ← field contrib "citationIds"
+    let contribPrereqs : Array String ← field contrib "prerequisiteIds"
+    let some rfa := findStep "nlrc_prepare_or_submit_sena_rfa"
+      | throw <| IO.userError "missing nlrc rfa step at fixture 11"
+    let stage : Json ← field j "currentStage"
+    let inp : Json ← field j "input"
+    let some contribMf := mfs.find? (fun mf =>
+        (mf.getObjVal? "factId").toOption == some (.str "statutoryContributionsAgencyScope"))
+      | throw <| IO.userError "missing statutoryContributionsAgencyScope missingFact at fixture 11"
+    let contribBlk : Array String ← field contribMf "blockingStepIds"
+    let contribAff : Array String ← field contribMf "affectedStepIds"
+    unless (← field scope "status") == "ready" &&
+        scopeCits.contains "CIT-LC-ART297-301" &&
+        scopeCits.contains "CIT-LC-ART106-118" &&
+        scopeCits.contains "CIT-PD-851-MO28" &&
+        scopeCits.contains "CIT-SENA-EXCLUSION-UNRESOLVED" &&
+        (← field contrib "groupId") == "route_warnings" &&
+        (← field contrib "status") == "unknown" &&
+        (← field contrib "requirementKind") == "unresolved_check" &&
+        (← field contrib "layer") == "U" &&
+        contribPrereqs == #["nlrc_scope_concerns_and_claims"] &&
+        contribCits.contains "CIT-LC-ART224" &&
+        contribCits.contains "CIT-SENA-EXCLUSION-UNRESOLVED" &&
+        contribBlk.isEmpty &&
+        contribAff.contains "nlrc_route_statutory_contributions_out_of_scope" &&
+        (← field rfa "status") == "ready" &&
+        nextIds.contains "nlrc_prepare_or_submit_sena_rfa" &&
+        (← field stage "id") == "not_submitted" &&
+        (← field inp "stage") == "notSubmitted" &&
+        (← field inp "remedyReinstatement") == true &&
+        (← field inp "remedyMoneyOrBackwages") == true do
+      throw <| IO.userError "fixture 11 mixed-claim + contributions separation failed"
+  else
+    unless (← field contrib "status") == "not_applicable" &&
+        !mfIds.contains "statutoryContributionsAgencyScope" do
+      throw <| IO.userError s!"unexpected contributions warning at fixture {n}"
 
 def checkScenarioResult (j : Json) (s : ScenarioEntry) (n : Nat) : IO Unit := do
   unless (← field j "contractRevision") == UseCases.scenarioContractRevision &&
@@ -161,7 +263,8 @@ def checkScenarioResult (j : Json) (s : ScenarioEntry) (n : Nat) : IO Unit := do
     throw <| IO.userError s!"scenario envelope mismatch: {s.scenarioId} #{n}"
   let guards : Json ← field j "guards"
   for g in ["canEmitGreenClearance", "isAutoApproved", "legalDetermination",
-      "meritsDecided", "forumSelected", "deadlineComputed", "realFilingAuthorized"] do
+      "meritsDecided", "forumSelected", "deadlineComputed", "amountComputed",
+      "realFilingAuthorized"] do
     unless (← field guards g) == false do
       throw <| IO.userError s!"scenario guard not false: {g}"
   let steps : Array Json ← field j "steps"
@@ -217,13 +320,128 @@ def checkScenarioResult (j : Json) (s : ScenarioEntry) (n : Nat) : IO Unit := do
       unless !nextIds.isEmpty && nextIds.contains "sena_prepare_or_submit_rfa" &&
           mfIds.contains "classification" do
         throw <| IO.userError "uncertain classification denied assistance"
+  if s.scenarioId == nlrcLaborComplaintScenario.scenarioId then
+    checkNlrcScenarioInvariants j n
+
+def checkComplaintCatalog : IO Unit := do
+  let statutory ← IO.FS.readFile "SOURCES.md"
+  let catalog : Array Json ← field manifest "complaintCatalog"
+  unless catalog.size == 8 do
+    throw <| IO.userError s!"complaintCatalog size mismatch: {catalog.size}"
+  let mut catalogIds : List String := []
+  let mut execCount : Nat := 0
+  let mut queueIds : List String := []
+  for c in catalog do
+    let cid : String ← field c "catalogId"
+    let status : String ← field c "coverageStatus"
+    let rationale : String ← field c "coverageRationale"
+    let cits : Array String ← field c "citationIds"
+    unless (← field c "syntheticReviewOnly") == true &&
+        (← field c "reviewStatus") == "unreviewed" &&
+        (← field c "evidenceTier") == "Tier 2" &&
+        !rationale.isEmpty && !cits.isEmpty do
+      throw <| IO.userError s!"complaintCatalog metadata invalid: {cid}"
+    for cit in cits do
+      let marker := "`" ++ cit ++ "`"
+      unless statutory.contains marker do
+        throw <| IO.userError s!"complaintCatalog citation missing in SOURCES.md: {cid}:{cit}"
+    catalogIds := catalogIds ++ [cid]
+    if status == "executable" then
+      unless (c.getObjVal? "scenarioId").toOption ==
+          some (.str nlrcLaborComplaintScenario.scenarioId) do
+        throw <| IO.userError s!"executable catalog entry scenarioId mismatch: {cid}"
+      execCount := execCount + 1
+    else if status == "review_queue" then
+      unless (c.getObjVal? "scenarioId").toOption == some .null do
+        throw <| IO.userError s!"review_queue catalog entry must have null scenarioId: {cid}"
+      queueIds := queueIds ++ [cid]
+    else
+      throw <| IO.userError s!"unknown complaintCatalog coverageStatus: {status}"
+  let expectedQueue := [
+    "nlrc.catalog.ulp_union_cba_strike",
+    "nlrc.catalog.ofw_seafarer_migrant",
+    "nlrc.catalog.kasambahay_domestic"]
+  unless catalogIds.eraseDups.length == 8 && execCount == 5 && queueIds == expectedQueue do
+    throw <| IO.userError "complaintCatalog split mismatch"
+  for qid in expectedQueue do
+    for (args, stdin) in [(#["--eval-scenario", qid, "{}"], ""),
+        (#["--eval-scenario-stdin", qid], "{}\n")] do
+      let out ← invoke args stdin
+      unless out.exitCode == 1 && out.stdout.isEmpty do
+        throw <| IO.userError s!"review_queue entry did not fail closed: {qid}"
+      let errJson ← IO.ofExcept (Json.parse out.stderr)
+      unless (← field errJson "error") == "unsupported_scenario" &&
+          (← field errJson "line") == (0 : Nat) do
+        throw <| IO.userError s!"review_queue error payload mismatch: {qid} {out.stderr}"
+
+def checkMoneyClaimBoundaryNegative : IO Unit := do
+  -- Negative test: PHP 5,000 moneyClaimBand alone NEVER decides a forum, and upTo5000 with
+  -- remedyReinstatement=true or employmentRelationshipActive="active" never collapses to DOLE Art. 129.
+  let bands := ["none", "upTo5000", "above5000", "unknown"]
+  let continuities := ["active", "severed", "unknown"]
+  let reinstatements := [false, true]
+  let mut rows : List (String × String × Bool × String) := []
+  for band in bands do
+    for cont in continuities do
+      for reinst in reinstatements do
+        let raw := s!"\{\"schemaVersion\":1,\"claimDismissalOrSuspension\":false,\"claimWagesOrBenefits\":true,\"claimFinalPayOrCoe\":false,\"claimIllegalDeduction\":false,\"claimSettlementBreachOrQuitclaim\":false,\"claimMissingContributions\":false,\"remedyReinstatement\":{reinst},\"remedyMoneyOrBackwages\":true,\"remedyEnforcementOrRecords\":false,\"classification\":\"reportedEmployee\",\"employmentRelationshipActive\":\"{cont}\",\"moneyClaimBand\":\"{band}\",\"specialRegime\":\"privateGeneral\",\"stage\":\"notSubmitted\",\"disposition\":\"openOrPending\",\"referral\":\"none\",\"hasOptionalEvidenceNotes\":false,\"hasUrgentOshOrExclusionFlag\":false}"
+        rows := rows ++ [(band, cont, reinst, raw)]
+  let stdinPayload := String.intercalate "\n" (rows.map (·.2.2.2)) ++ "\n"
+  let out ← invoke #["--eval-scenario-stdin", nlrcLaborComplaintScenario.scenarioId] stdinPayload
+  unless out.exitCode == 0 && out.stderr.isEmpty do
+    throw <| IO.userError s!"moneyClaimBand batch failed: {out.stderr}"
+  let respLines := out.stdout.trimAscii.toString.splitOn "\n"
+  unless respLines.length == rows.length do
+    throw <| IO.userError "moneyClaimBand batch size mismatch"
+  let mut upTo5000SeveredNext : Option (Array String) := none
+  let mut above5000SeveredNext : Option (Array String) := none
+  for (band, cont, reinst, _) in rows, line in respLines do
+    let j ← IO.ofExcept (Json.parse line)
+    let guards : Json ← field j "guards"
+    for g in ["canEmitGreenClearance", "isAutoApproved", "legalDetermination",
+        "meritsDecided", "forumSelected", "deadlineComputed", "amountComputed",
+        "realFilingAuthorized"] do
+      unless (← field guards g) == false do
+        throw <| IO.userError s!"moneyClaimBand guard not false: {g} ({band},{cont},{reinst})"
+    let steps : Array Json ← field j "steps"
+    let nextIds : Array String ← field j "nextStepIds"
+    let mfs : Array Json ← field j "missingFacts"
+    let some forumStep := steps.find? (fun st =>
+        (st.getObjVal? "id").toOption == some (.str "nlrc_check_forum_and_exclusions"))
+      | throw <| IO.userError "missing forum step in moneyClaimBand check"
+    let some rfaStep := steps.find? (fun st =>
+        (st.getObjVal? "id").toOption == some (.str "nlrc_prepare_or_submit_sena_rfa"))
+      | throw <| IO.userError "missing rfa step in moneyClaimBand check"
+    unless (← field forumStep "status") == "needs_review" &&
+        (← field rfaStep "status") == "ready" do
+      throw <| IO.userError s!"moneyClaimBand collapsed forum/rfa state ({band},{cont},{reinst})"
+    let boundaryMf := mfs.find? (fun mf =>
+      (mf.getObjVal? "factId").toOption == some (.str "moneyClaimBandOrContinuity"))
+    if band == "upTo5000" && reinst then
+      -- Reinstatement request must not collapse upTo5000 into DOLE Art. 129
+      unless boundaryMf.isNone && nextIds.contains "nlrc_prepare_or_submit_sena_rfa" do
+        throw <| IO.userError s!"upTo5000 with reinstatement collapsed to DOLE Art. 129 ({cont})"
+    if band == "upTo5000" && !reinst && cont == "active" then
+      -- Active EER must preserve Art. 128 + Art. 129 + SC boundary together (never collapse to Art. 129 alone)
+      let some bmf := boundaryMf | throw <| IO.userError "upTo5000 active missing boundary review signal"
+      let bcits : Array String ← field bmf "citationIds"
+      unless bcits.contains "CIT-LC-ART128" && bcits.contains "CIT-LC-ART129" &&
+          bcits.contains "CIT-SC-DOLE-NLRC-BOUNDARY" do
+        throw <| IO.userError "upTo5000 active lost Art. 128/129/boundary review citations"
+    if !reinst && cont == "severed" && band == "upTo5000" then
+      upTo5000SeveredNext := some nextIds
+    if !reinst && cont == "severed" && band == "above5000" then
+      above5000SeveredNext := some nextIds
+  unless upTo5000SeveredNext.isSome && upTo5000SeveredNext == above5000SeveredNext do
+    throw <| IO.userError "PHP 5,000 band alone altered nextStepIds/forum routing"
 
 def checkScenarios : IO Unit := do
   unless (manifest.getObjVal? "scenarioContractRevision").toOption ==
       some (.str UseCases.scenarioContractRevision) &&
       (manifest.getObjVal? "rulesRevision").toOption == some (.str UseCases.rulesRevision) &&
-      scenarioEntries.length == 2 do
+      scenarioEntries.length == 3 do
     throw <| IO.userError "scenario manifest metadata mismatch"
+  checkComplaintCatalog
   for s in scenarioEntries do
     let id := s.scenarioId
     let args := #["--eval-scenario", id]
@@ -236,20 +454,40 @@ def checkScenarios : IO Unit := do
     let results := expected.trimAscii.toString.splitOn "\n"
     unless lines.length == results.length && lines.length ≥ 3 do
       throw <| IO.userError s!"scenario fixture size: {id}"
+    if id == nlrcLaborComplaintScenario.scenarioId then
+      unless lines.length == 11 do
+        throw <| IO.userError s!"nlrc scenario fixture count mismatch: {lines.length}"
     for raw in lines, response in results, n in [1:results.length + 1] do
       expectOk (args.push raw) "" (response ++ "\n")
       let .ok j := Json.parse response | throw <| IO.userError "invalid scenario fixture"
       checkScenarioResult j s n
     let first := lines.headD ""
     let tag := "\"schemaVersion\":" ++ toString s.schemaVersion
+    let extras33 := (List.range (33 - (first.splitOn ",").length)).map fun i => s!",\"extra{i}\":0"
     for bad in ["", "{}", "null", "[]", first ++ "x",
         first.replace tag "\"schemaVersion\":99", first.replace tag "\"schemaVersion\":01",
         first.replace tag "\"schemaVersion\":-1", first.replace tag (tag ++ ",\"extra\":true"),
+        first.replace tag (tag ++ String.join extras33),
         first.replace tag (tag ++ "," ++ tag.replace "schemaVersion" "\\u0073chemaVersion")] do
       expectBad (args.push bad)
       expectBad batch (bad ++ "\n")
+    if id == nlrcLaborComplaintScenario.scenarioId then
+      for (orig, mutated) in [
+          ("\"specialRegime\":\"privateGeneral\"", "\"specialRegime\":\"invalid\""),
+          ("\"stage\":\"notSubmitted\"", "\"stage\":\"invalid\""),
+          ("\"disposition\":\"openOrPending\"", "\"disposition\":\"invalid\""),
+          ("\"referral\":\"none\"", "\"referral\":\"invalid\""),
+          ("\"classification\":\"reportedEmployee\"", "\"classification\":\"invalid\""),
+          ("\"moneyClaimBand\":\"above5000\"", "\"moneyClaimBand\":\"invalid\""),
+          ("\"employmentRelationshipActive\":\"severed\"", "\"employmentRelationshipActive\":\"invalid\"")] do
+        let bad := first.replace orig mutated
+        unless bad != first do
+          throw <| IO.userError s!"nlrc invalid enum mutation did not apply: {orig}"
+        expectBad (args.push bad)
+        expectBad batch (bad ++ "\n")
     expectBad (args.push first |>.push "unexpected")
     expectBad batch (first ++ "\n\n" ++ first ++ "\n") (results.headD "" ++ "\n")
+  checkMoneyClaimBoundaryNegative
   expectBad #["--eval-scenario", "unlisted", "{}"]
   expectBad #["--eval-scenario-stdin", "unlisted"]
 
@@ -258,7 +496,7 @@ def main : IO Unit := do
   checkRegistry
   unless !contractRevision.isEmpty && (manifest.getObjVal? "contractRevision").toOption == some (.str contractRevision) do
     throw <| IO.userError "manifest revision mismatch"
-  unless entries.length == 17 && (entries.map Entry.moduleId).eraseDups.length == 17 &&
+  unless entries.length == 18 && (entries.map Entry.moduleId).eraseDups.length == 18 &&
       (entries.filter (·.schemaVersion.isSome)).length == 3 do throw <| IO.userError "manifest inventory"
   for _ in [:2] do expectOk #["--manifest"] "" (manifest.compress ++ "\n")
   for e in entries do
